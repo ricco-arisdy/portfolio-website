@@ -1,0 +1,24 @@
+ components.json                            |  24 [32m+[m
+ eslint.config.ts                           |   8 [32m+[m
+ package-lock.json                          | 880 [32m++++++++++++++++++++++++++++[m[31m-[m
+ package.json                               |  12 [32m+[m
+ src/assets/styles/main.css                 | 127 [32m+++++[m
+ src/components/ui/badge/Badge.vue          |  26 [32m+[m
+ src/components/ui/badge/index.ts           |  26 [32m+[m
+ src/components/ui/button/Button.vue        |  31 [32m+[m
+ src/components/ui/button/index.ts          |  40 [32m++[m
+ src/components/ui/card/Card.vue            |  22 [32m+[m
+ src/components/ui/card/CardAction.vue      |  17 [32m+[m
+ src/components/ui/card/CardContent.vue     |  17 [32m+[m
+ src/components/ui/card/CardDescription.vue |  17 [32m+[m
+ src/components/ui/card/CardFooter.vue      |  17 [32m+[m
+ src/components/ui/card/CardHeader.vue      |  17 [32m+[m
+ src/components/ui/card/CardTitle.vue       |  17 [32m+[m
+ src/components/ui/card/index.ts            |   7 [32m+[m
+ src/components/ui/separator/Separator.vue  |  29 [32m+[m
+ src/components/ui/separator/index.ts       |   1 [32m+[m
+ src/lib/utils.ts                           |   1 [32m+[m
+ src/main.ts                                |   1 [32m+[m
+ tsconfig.json                              |   8 [32m+[m[31m-[m
+ vite.config.ts                             |   6 [32m+[m[31m-[m
+ 23 files changed, 1338 insertions(+), 13 deletions(-)
