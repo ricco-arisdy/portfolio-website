@@ -1,0 +1,207 @@
+/* ========================================
+   PORTFOLIO DESIGN SYSTEM
+   Version: 1.0
+   ======================================== */
+
+/* ========================================
+   LIGHT MODE
+   ======================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Core Colors */
+  --background: #ffffff;
+  --foreground: #334155;
+  --heading: #0f172a;
+  --surface: #f8fafc;
+
+  /* Primary */
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+
+  /* Secondary */
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+
+  /* Card */
+  --card: #f8fafc;
+  --card-foreground: #334155;
+
+  /* Popover */
+  --popover: #ffffff;
+  --popover-foreground: #334155;
+
+  /* Muted */
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+
+  /* Accent */
+  --accent: #eff6ff;
+  --accent-foreground: #1d4ed8;
+
+  /* Semantic Colors */
+  --success: #15803d;
+  --warning: #b45309;
+  --destructive: #dc2626;
+
+  /* Border & Input */
+  --border: #e2e8f0;
+  --input: #64748b;
+  --ring: #2563eb;
+
+  /* Chart Colors */
+  --chart-1: #2563eb;
+  --chart-2: #15803d;
+  --chart-3: #b45309;
+  --chart-4: #7c3aed;
+  --chart-5: #0891b2;
+
+  /* Sidebar */
+  --sidebar: #f8fafc;
+  --sidebar-foreground: #334155;
+  --sidebar-primary: #2563eb;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eff6ff;
+  --sidebar-accent-foreground: #1d4ed8;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #2563eb;
+
+  /* Typography */
+  --font-family: 'Inter Variable', sans-serif;
+
+  --font-size-display: 3.5rem;
+  --font-size-h1: 2.5rem;
+  --font-size-h2: 2rem;
+  --font-size-h3: 1.5rem;
+  --font-size-h4: 1.25rem;
+  --font-size-body: 1rem;
+  --font-size-small: 0.875rem;
+  --font-size-caption: 0.75rem;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+
+  /* Border Radius */
+  --radius: 0.75rem;
+  --radius-small: 0.375rem;
+  --radius-medium: 0.5rem;
+  --radius-large: 0.75rem;
+  --radius-extra-large: 1rem;
+
+  /* Layout */
+  --container-max-width: 75rem;
+  --container-padding: 2rem;
+  --section-spacing: 6rem;
+  --grid-columns: 12;
+  --grid-gap: 1.5rem;
+  --navbar-height: 4.5rem;
+
+  /* Shadows */
+  --elevation-card: 0 1px 3px rgb(15 23 42 / 0.08);
+  --elevation-raised: 0 8px 24px rgb(15 23 42 / 0.12);
+
+  /* Animation */
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+}
+
+/* ========================================
+   DARK MODE
+   ======================================== */
+
+.dark {
+  color-scheme: dark;
+
+  --background: #0b1120;
+  --foreground: #cbd5e1;
+  --heading: #f8fafc;
+  --surface: #111827;
+
+  --primary: #60a5fa;
+  --primary-foreground: #0b1120;
+
+  --secondary: #1e293b;
+  --secondary-foreground: #f8fafc;
+
+  --card: #111827;
+  --card-foreground: #cbd5e1;
+
+  --popover: #111827;
+  --popover-foreground: #cbd5e1;
+
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+
+  --accent: #1e3a5f;
+  --accent-foreground: #bfdbfe;
+
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --destructive: #f87171;
+
+  --border: #334155;
+  --input: #94a3b8;
+  --ring: #60a5fa;
+
+  --chart-1: #60a5fa;
+  --chart-2: #4ade80;
+  --chart-3: #fbbf24;
+  --chart-4: #a78bfa;
+  --chart-5: #22d3ee;
+
+  --sidebar: #111827;
+  --sidebar-foreground: #cbd5e1;
+  --sidebar-primary: #60a5fa;
+  --sidebar-primary-foreground: #0b1120;
+  --sidebar-accent: #1e3a5f;
+  --sidebar-accent-foreground: #bfdbfe;
+  --sidebar-border: #334155;
+  --sidebar-ring: #60a5fa;
+
+  /* Shadows */
+  --elevation-card: 0 1px 3px rgb(0 0 0 / 0.2);
+  --elevation-raised: 0 8px 24px rgb(0 0 0 / 0.3);
+}
+
+/* ========================================
+   TABLET
+   ======================================== */
+
+@media (width < 1024px) {
+  :root {
+    --container-padding: 1.5rem;
+    --section-spacing: 4rem;
+    --grid-columns: 8;
+    --grid-gap: 1rem;
+    --navbar-height: 4rem;
+  }
+}
+
+/* ========================================
+   MOBILE
+   ======================================== */
+
+@media (width < 768px) {
+  :root {
+    --font-size-display: 2.25rem;
+    --font-size-h1: 2rem;
+    --font-size-h2: 1.625rem;
+    --font-size-h3: 1.25rem;
+    --font-size-h4: 1.125rem;
+
+    --container-padding: 1rem;
+    --section-spacing: 3rem;
+    --grid-columns: 4;
+    --grid-gap: 1rem;
+  }
+}
