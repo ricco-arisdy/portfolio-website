@@ -91,6 +91,11 @@
     @apply font-heading text-heading font-semibold;
     line-height: 1.25;
   }
+  /* Accessibility: Keyboard Focus */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
 }
 
 /* ========================================
@@ -116,4 +121,24 @@
 
 @utility navbar-height {
   height: var(--navbar-height);
+}
+
+@utility touch-target {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+/* ========================================
+   ACCESSIBILITY: REDUCED MOTION
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
