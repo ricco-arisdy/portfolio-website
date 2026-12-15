@@ -1,0 +1,20 @@
+export type ProjectCategory = 'mobile' | 'qa' | 'web' | 'other'
+
+export type ProjectStatus = 'planned' | 'in-progress' | 'completed' | 'archived'
+
+export interface Project {
+  id: string
+  slug: string
+  title: string
+  description: string
+  category: ProjectCategory
+  status: ProjectStatus
+  startDate: string
+  endDate: string | null
+  technologies: string[]
+  coverImage: string | null
+  featured: boolean
+  repositoryUrl: string | null
+  demoUrl: string | null
+  caseStudy: string | null
+}
