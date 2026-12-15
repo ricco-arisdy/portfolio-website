@@ -1,4 +1,4 @@
-﻿# Development
+# Development
 
 ## Development 04 — Design System Implementation
 
@@ -407,6 +407,250 @@ Compatible security fixes must be reviewed, and the vulnerabilities must be reas
 
 Implementation, manual data validation, unit testing, regression testing, and development documentation completed.
 
-Git finalization and pull request merge pending.
+Git finalization completed. Pull Request #4 merged into `main`.
+
+- Implementation commit: `026c5da`
+- Merge commit: `a060fa7`
+- Status: Completed.
 
 Next development phase: Development 06 — Reusable UI Components.
+
+---
+
+## Development 06 — Reusable UI Components
+
+### Objective
+
+Implement reusable, type-safe, responsive, and accessible UI components based on the approved design system, reducing duplication and establishing a consistent foundation for application layouts and feature sections.
+
+### Development Branch
+
+- Branch: `feat/reusable-ui-components`
+- Base branch: `main`
+- Base commit: `a060fa7`
+
+### Implementation
+
+- Reviewed component requirements and existing shadcn-vue primitives.
+- Implemented SectionHeading, TechBadge, EmptyState, and ThemeToggle.
+- Reused semantic design tokens and existing theme management.
+- Added shadcn-vue Dropdown Menu for theme selection.
+- Preserved the self-hosted Inter font and existing global styles by reverting unintended CLI-generated CSS changes.
+- Created a temporary component playground for integration and visual validation.
+- Performed responsive, accessibility, component unit, and regression testing.
+- Removed the temporary playground and restored the original App.vue.
+
+### Component Specifications
+
+| Component | Public Interface | Responsibility |
+| --- | --- | --- |
+| SectionHeading | `title`, optional `description`, optional `align` (left or center; default left) | Semantic h2 heading, description, and decorative accent |
+| TechBadge | `name` | Non-interactive technology badge using the secondary Badge variant |
+| EmptyState | `title`, optional `description`, named `icon` and `action` slots | Empty content presentation with optional parent-provided action |
+| ThemeToggle | No custom props or emitted events | Light, dark, and system theme selection through `useTheme()` |
+
+ThemeToggle uses a controlled dropdown radio group, validates incoming preference values, displays the resolved theme icon, and exposes the current preference through its accessible name. The trigger uses the existing touch target utility. EmptyState uses a semantic h3 and hides its decorative icon from assistive technology.
+
+### Main Files
+
+#### Common Components
+
+- `src/components/common/SectionHeading.vue`
+- `src/components/common/TechBadge.vue`
+- `src/components/common/EmptyState.vue`
+- `src/components/common/ThemeToggle.vue`
+
+#### UI Primitives
+
+- `src/components/ui/dropdown-menu/` — generated shadcn-vue components and exports.
+- Existing Button, Badge, Card, and Separator primitives were reviewed; Button and Badge are reused by the new common components.
+
+#### Automated Testing
+
+- `src/__tests__/SectionHeading.spec.ts`
+- `src/__tests__/TechBadge.spec.ts`
+- `src/__tests__/EmptyState.spec.ts`
+- `src/__tests__/ThemeToggle.spec.ts`
+
+#### Dependency Files
+
+- `package.json`
+- `package-lock.json`
+
+### Dependency Changes
+
+| Dependency | Previous Version | Current Version |
+| --- | --- | --- |
+| @lucide/vue | 1.91.0 | 1.92.0 |
+| reka-ui | 2.12.0 | 2.12.0 |
+| @vueuse/core (direct) | 15.1.0 | 15.1.0 |
+| class-variance-authority | 0.7.1 | 0.7.1 |
+| cn | 0.5.2 | 0.5.2 |
+
+Dropdown Menu was generated using shadcn-vue CLI 2.9.0. The only direct dependency version change in package.json was the Lucide update. No additional testing dependencies were required.
+
+Reka UI uses VueUse 14.4.0 transitively, while the project and motion-v use 15.1.0. No missing or invalid dependencies were reported. Forced deduplication and dependency overrides were not applied.
+
+### Manual Testing Results
+
+| Test Category | Total | Passed | Failed |
+| --- | ---: | ---: | ---: |
+| SectionHeading | 6 | 6 | 0 |
+| TechBadge | 5 | 5 | 0 |
+| EmptyState | 8 | 8 | 0 |
+| ThemeToggle | 11 | 11 | 0 |
+| Component Integration | 5 | 5 | 0 |
+| Total | 35 | 35 | 0 |
+
+Validation included optional content, alignment, long labels, slots, parent actions, theme selection, theme persistence, and synchronization between ThemeToggle instances.
+
+### Responsive & Accessibility Testing
+
+| Test Category | Total | Passed | Failed |
+| --- | ---: | ---: | ---: |
+| Responsive Validation | 15 | 15 | 0 |
+| Accessibility Validation | 20 | 20 | 0 |
+| Total | 35 | 35 | 0 |
+
+Responsive validation covered mobile, tablet, and desktop widths, breakpoint transitions, content wrapping, horizontal overflow, and dropdown positioning. Accessibility validation covered keyboard navigation, visible focus, focus restoration, semantic elements, accessible names, selected states, decorative icons, touch targets, contrast, and reduced motion.
+
+Combined manual testing: 70/70 passed (100%), based on developer-reported results. Full WCAG 2.2 AA compliance has not been established.
+
+### Component Unit Testing Results
+
+Testing framework: Vitest 5.1.2, Vue Test Utils 2.6.0, and jsdom 31.3.0.
+
+| Test Suite | Total | Passed | Failed |
+| --- | ---: | ---: | ---: |
+| SectionHeading | 8 | 8 | 0 |
+| TechBadge | 6 | 6 | 0 |
+| EmptyState | 10 | 10 | 0 |
+| ThemeToggle | 12 | 12 | 0 |
+| New Component Total | 36 | 36 | 0 |
+| Existing Static Data | 35 | 35 | 0 |
+| Existing App | 1 | 1 | 0 |
+| Overall Total | 72 | 72 | 0 |
+
+#### Validation Scope
+
+- SectionHeading: required title, optional description, alignment, semantic heading, and decorative accent accessibility.
+- TechBadge: technology name, reactive prop updates, semantic span, secondary variant, long text content, and non-interactive behavior.
+- EmptyState: required and optional content, named slots, absent slot containers, parent action callback, semantic heading, and decorative icon accessibility.
+- ThemeToggle: trigger, accessible name, light and dark icons, available preferences, valid and invalid update events, radio group state, reactive labels, and multiple instances responding to shared mock state.
+
+ThemeToggle tests use a mocked `useTheme()` composable and dropdown component stubs to isolate component behavior. They do not automatically validate the real composable, browser storage, system media queries, or actual dropdown interactions.
+
+### Defect Tracking & Resolution
+
+| Defect ID | Issue | Resolution | Status |
+| --- | --- | --- | --- |
+| DEV06-UT-001 | Missing mock function type parameter in EmptyState test | Added explicit `vi.fn<() => void>()` type parameter | Closed |
+| DEV06-UT-002 | Unsupported `.exists()` call on the result of `wrapper.get()` | Removed redundant assertion; `get()` fails when the element is absent | Closed |
+
+Both defects were confined to test code. All tests passed after correction without disabling linting rules or changing production components.
+
+### Regression Testing Results
+
+| Test | Result |
+| --- | --- |
+| Type Checking | Passed |
+| ESLint | Passed |
+| Oxlint | Passed — 0 warnings, 0 errors; 65 files checked |
+| Unit Testing | Passed — 72/72 |
+| Production Build | Passed |
+| End-to-End Testing | Passed — 3/3 |
+| Production Security Audit | Passed — 0 reported vulnerabilities |
+| Full Security Audit | Known Issue — 5 existing moderate vulnerabilities |
+| Dependency Validation | No reported missing or invalid dependencies |
+| Git Changes Validation | Expected paths; tracked whitespace check passed |
+| Regression Comparison | No blocking regression identified within tested scope |
+
+#### Testing Metrics
+
+| Metric | Result |
+| --- | --- |
+| Unit Test Files | 6 |
+| Total Unit Tests | 72 |
+| Passed Unit Tests | 72 |
+| Failed Unit Tests | 0 |
+| Unit Test Duration | 2.15 seconds |
+| Total E2E Tests | 3 |
+| Passed E2E Tests | 3 |
+| Failed E2E Tests | 0 |
+| E2E Test Duration | 8.5 seconds |
+
+### Production Build Metrics
+
+Vite version: 8.4.3.
+
+| Metric | Result |
+| --- | --- |
+| Modules Transformed | 28 |
+| Build Duration | 439 ms |
+| HTML Bundle | 0.42 kB |
+| HTML Gzip | 0.28 kB |
+| CSS Bundle | 29.14 kB |
+| CSS Gzip | 6.65 kB |
+| JavaScript Bundle | 88.68 kB |
+| JavaScript Gzip | 34.46 kB |
+
+### Regression Comparison
+
+| Metric | Development 05 | Development 06 | Change |
+| --- | ---: | ---: | ---: |
+| Unit Test Files | 2 | 6 | +4 |
+| Unit Tests Passed | 36 | 72 | +36 |
+| Unit Tests Failed | 0 | 0 | 0 |
+| Unit Test Duration | 718 ms | 2.15 s | +1.432 s |
+| Build Duration | 200 ms | 439 ms | +239 ms |
+| Modules Transformed | 28 | 28 | 0 |
+| CSS Bundle | 22.91 kB | 29.14 kB | +6.23 kB |
+| CSS Gzip | 5.42 kB | 6.65 kB | +1.23 kB |
+| JavaScript Bundle | 88.68 kB | 88.68 kB | 0 |
+| JavaScript Gzip | 34.46 kB | 34.46 kB | 0 |
+| E2E Tests Passed | 3 | 3 | 0 |
+| Production Vulnerabilities | 0 | 0 | 0 |
+| Full Audit Vulnerabilities | 5 | 5 | 0 |
+
+CSS size increased by approximately 27.19%, and compressed CSS size increased by approximately 22.69%. Additional Tailwind utility detection is a plausible explanation, but bundle contents have not been analyzed to confirm the cause. JavaScript size remains unchanged because the new components are not yet integrated into the permanent application layout.
+
+Bundle optimization is deferred until layout and homepage integration. Single-run timing measurements are not sufficient to establish a performance regression.
+
+### Known Security Issues
+
+Five moderate vulnerabilities remain in the development dependency chain involving `@vue/test-utils`, `js-beautify`, `glob`, `editorconfig`, and `minimatch`.
+
+Related advisories:
+
+- GHSA-qxr8-q827-836c
+- GHSA-c6wh-w8c3-cv3g
+- GHSA-g3hv-75wg-m249
+- GHSA-c859-jr93-m5j4
+
+The production dependency audit reports zero vulnerabilities. The full audit reports the same five moderate vulnerabilities as Development 05.
+
+The forced downgrade to `@vue/test-utils@2.4.11` was not applied because npm reports a breaking change. These issues remain unresolved. Compatible fixes and development-environment risks must be reassessed before deployment.
+
+### Technical Notes
+
+- Common components are independent of feature-specific portfolio data.
+- Existing theme management and semantic design tokens were preserved.
+- The temporary ComponentPlayground was removed and the original App.vue restored.
+- Permanent layout and routing integration are deferred to Development 07.
+- Production build metrics do not represent the fully integrated portfolio application.
+- Existing Playwright tests cover the starter application, not the new components or final portfolio features.
+- ThemeToggle unit tests validate component behavior against mocked dependencies; actual theme and dropdown behavior was validated manually.
+- jsdom assertions do not establish visual layout, text clipping, or full browser accessibility behavior.
+- Code coverage has not been measured; test pass rate is not code coverage.
+- Full WCAG 2.2 AA compliance has not been verified.
+- The existing unmatched root route warning is expected until routing integration.
+- Tracked changes passed `git diff --check`; new untracked files require a staged whitespace check before commit.
+- Validation results are based on developer-reported manual tests and terminal output, not an independent repository audit.
+
+### Status
+
+Implementation, manual validation, component unit testing, and regression testing completed.
+
+Development documentation prepared for review. Git finalization and pull request merge pending.
+
+Next development phase after merge: Development 07 — Layout & Routing.
