@@ -651,6 +651,261 @@ The forced downgrade to `@vue/test-utils@2.4.11` was not applied because npm rep
 
 Implementation, manual validation, component unit testing, and regression testing completed.
 
-Development documentation prepared for review. Git finalization and pull request merge pending.
+Development documentation and Git finalization completed. Pull Request #5 merged into `main`.
 
-Next development phase after merge: Development 07 — Layout & Routing.
+- Implementation commit: `01a6c1a`
+- Merge commit: `9fd28e5`
+- Status: Completed.
+
+Next development phase: Development 07 — Layout & Routing.
+
+---
+
+## Development 07 — Layout & Routing
+
+### Objective
+
+Integrate the design system, reusable components, static content, shared application layout, navigation, and routing into a responsive portfolio foundation. Full homepage sections and Markdown case study rendering remain outside this stage.
+
+### Development Branch
+
+- Branch: `feat/layout-routing`
+- Base branch: `main`
+- Base commit: `9fd28e5`
+- Final regression date: 2026-12-17
+
+### Implementation
+
+- Centralized navigation configuration and section identifiers.
+- Shared MainLayout with sticky navbar, flexible main content, footer, and keyboard skip link.
+- Desktop navigation and expandable mobile navigation; mobile menu closes on navigation, Escape, outside interaction, and desktop breakpoint transition.
+- Footer with validated social links, dynamic year, and back-to-top action.
+- Lazy-loaded Vue Router views using HTML5 history.
+- Active section tracking, sticky-header anchor offsets, saved scroll positions, and reduced-motion-aware scrolling.
+- Existing theme selection integrated into the permanent layout.
+- EmptyState heading level made configurable (h2 or h3; default h3).
+- HTML language set to English and document title set to Portfolio.
+- Explicit sequential keyboard focus for application links to address observed WebKit behavior.
+- Light-mode muted foreground contrast improved; see `04-ui-ux-design.md`.
+- No new dependencies; E2E TypeScript validation script added.
+
+### Architecture and Routes
+
+App.vue renders MainLayout, which contains AppNavbar, RouterView, and AppFooter. AppNavbar uses MobileMenu and ThemeToggle. The useActiveSection composable coordinates active navigation with the current route and homepage scroll position. Static TypeScript data supplies profile, project, and social information.
+
+| Route | View | Responsibility |
+| --- | --- | --- |
+| `/` | HomeView | Homepage foundation and section anchors |
+| `/projects` | ProjectsView | Project list foundation |
+| `/projects/:slug` | ProjectDetailView | Project lookup, metadata, and invalid-slug fallback |
+| Catch-all | NotFoundView | Unknown route fallback |
+
+Homepage anchors: `#about`, `#experience`, `#skills`, `#projects`, `#certifications`, `#contact`. Home navigation returns to `/`. Manual scrolling updates active navigation without rewriting the URL hash. Valid project detail routes activate Projects; invalid slugs and unknown routes have no active section. Production hosting must support SPA history fallback; deployment configuration remains pending.
+
+### Main Files
+
+| File | Responsibility |
+| --- | --- |
+| `src/App.vue` | Root layout integration |
+| `src/layouts/MainLayout.vue` | Shared page structure and skip link |
+| `src/components/layout/AppNavbar.vue` | Desktop navigation and theme integration |
+| `src/components/layout/MobileMenu.vue` | Responsive navigation panel |
+| `src/components/layout/AppFooter.vue` | Social links and footer actions |
+| `src/composables/useActiveSection.ts` | Route-aware active section and listener lifecycle |
+| `src/utils/constants.ts` | Brand and navigation configuration |
+| `src/router/index.ts` | Routes and scroll behavior |
+| `src/views/HomeView.vue` | Homepage placeholders and anchors |
+| `src/views/ProjectsView.vue` | Project list |
+| `src/views/ProjectDetailView.vue` | Project detail foundation |
+| `src/views/NotFoundView.vue` | Unknown route fallback |
+| `src/components/common/EmptyState.vue` | Configurable heading semantics |
+| `src/assets/styles/main.css` | Anchor offset utility |
+| `src/assets/styles/theme.css` | Muted foreground revision |
+| `src/data/socialLink.ts` | LinkedIn URL update |
+| `index.html` | Language and title |
+| `package.json`, `e2e/tsconfig.json`, `playwright.config.ts` | E2E typing and testing configuration |
+
+### Manual Validation
+
+Developer-reported results from successive validation rounds (not distinct cumulative test counts):
+
+| Validation round | Passed |
+| --- | ---: |
+| Layout integration smoke checks | 31/31 |
+| Active section and scroll management | 126/126 |
+| Layout and routing integration | 152/152 |
+| Final integration checks | 19/19 |
+| Responsive and accessibility checks | 325/325 |
+| Targeted responsive/accessibility retesting | 17/17 |
+| DEV07-006 visual retesting | 10/10 |
+| Lighthouse checks | 24/24 reported |
+
+Lighthouse checks covered six route scenarios, desktop/mobile, and light/dark modes. Individual scores are not all retained in the available evidence. These checks do not establish full WCAG 2.2 AA compliance or final-feature performance.
+
+### Automated Testing
+
+Vitest 5.1.2, Vue Test Utils, jsdom, and Playwright 1.66.0. Eleven new unit/integration suites were added; existing App and EmptyState tests were updated.
+
+| Suite | Passed |
+| --- | ---: |
+| navigation | 6/6 |
+| AppNavbar | 12/12 |
+| MobileMenu | 17/17 |
+| AppFooter | 14/14 |
+| MainLayout | 8/8 |
+| HomeView | 6/6 |
+| ProjectsView | 8/8 |
+| ProjectDetailView | 12/12 |
+| NotFoundView | 5/5 |
+| router | 18/18 |
+| useActiveSection | 21/21 |
+| New suite subtotal | 127/127 |
+| Existing suites, including updated EmptyState | 73/73 |
+| Total | 200/200 |
+
+Permanent E2E files: `e2e/layout.spec.ts`, `e2e/navigation.spec.ts`, `e2e/scroll.spec.ts`, `e2e/theme.spec.ts`, `e2e/accessibility.spec.ts`, `e2e/helpers/navigation.ts`, `e2e/helpers/scroll.ts`, and `e2e/tsconfig.json`. Starter `e2e/vue.spec.ts` and temporary diagnostic tests were removed.
+
+| E2E suite | Cases per engine | Executions passed |
+| --- | ---: | ---: |
+| Layout | 8 | 24/24 |
+| Navigation | 13 | 39/39 |
+| Scroll | 12 | 36/36 |
+| Theme | 7 | 21/21 |
+| Accessibility | 9 | 27/27 |
+| Total | 49 | 147/147 |
+
+Chromium, Firefox, and WebKit each passed 49 cases. There are 249 distinct automated cases and 347 final executions. HTML reports and test results are Git-ignored. The earlier consolidated report showed 147 passed, zero failed, flaky, or skipped; the final regression terminal separately confirms 147 passed.
+
+### Defect Tracking and Resolution
+
+Consolidated register based on historical development records. Descriptive titles are normalized; exact original wording, individual severity/priority, and detection dates are not available for every record. Fixed denotes a reported correction, not independent verification of every historical root cause.
+
+| ID | Finding | Corrective action / disposition | Status |
+| --- | --- | --- | --- |
+| DEV07-001 | Unsupported Lucide brand icon exports | Generic footer icons; official brand icons deferred | Fixed |
+| DEV07-002 | View Projects navigation concern | Could not reproduce | Not reproducible |
+| DEV07-003 | Active navigation after refresh | Wait for router readiness and DOM update | Fixed |
+| DEV07-004 | Missing HTML language | Set `lang="en"` | Fixed |
+| DEV07-005 | Default page title | Set Portfolio title | Fixed |
+| DEV07-006 | Muted contrast limitation | Darken light muted foreground; preventive improvement | Fixed |
+| DEV07-007 | Color-only active navigation | Add underline indicator | Fixed |
+| DEV07-008 | EmptyState heading hierarchy | Add headingLevel and use h2 for view fallbacks | Fixed |
+| DEV07-009 | Outdated starter E2E assertion | Replace starter suite with permanent suites | Fixed |
+| DEV07-UT-001 | Boolean type inference issue | Correct test typing; exact historical declaration unavailable | Fixed |
+| DEV07-UT-002 | EventTarget method context | Bind methods in typed mocks | Fixed |
+| DEV07-UT-003 | Implicit any | Type test wrappers | Fixed |
+| DEV07-UT-004 | VueWrapper generic incompatibility | Type RouterLinkStub wrappers | Fixed |
+| DEV07-UT-005 | Normalized route type mismatch | Use actual memory-history navigation | Fixed |
+| DEV07-UT-006 | Intermittent router test timeout | Serial unit execution; root cause unconfirmed | Mitigated |
+| DEV07-UT-007 | matchMedia mock typing | Typed mocks | Fixed |
+| DEV07-UT-008 | Lifecycle coverage gap | Add lifecycle tests | Fixed |
+| DEV07-E2E-001 | ESM import extension error | Explicit `.js` relative imports | Fixed |
+| DEV07-E2E-002 | Short-page vertical overflow | Flexible main and NotFoundView layout | Fixed |
+| DEV07-E2E-003 | Window type assertion error | Typed Window intersection and guard | Fixed |
+| DEV07-E2E-004 | Missing direct assertions | Add direct test assertions | Fixed |
+| DEV07-E2E-005 | Theme menu locator mismatch | Locate menu by contained radio item | Fixed |
+| DEV07-E2E-006 | Focus outline offset mismatch | Use numeric tolerance for fractional rendering | Fixed |
+| DEV07-E2E-007 | Hidden theme trigger during expanded menu | Include hidden trigger for expanded-state assertion | Fixed |
+| DEV07-E2E-008 | Horizontal overflow test timeout | Serial E2E execution; root cause unconfirmed | Mitigated |
+| DEV07-E2E-009 | Firefox reload HTTP 304 assertion | Accept successful response or 304; retain navigation assertions | Fixed |
+| DEV07-E2E-010 | Firefox direct hash offset | Add CSS anchor-offset utility to homepage sections | Fixed |
+| DEV07-E2E-011 | WebKit sequential keyboard navigation | Add tabindex=0 to 12 link declarations across eight files | Fixed |
+
+Summary: 28 records, 25 fixed/improved, 2 mitigated, 1 not reproducible. No known open blocking defects within the tested scope. Official brand icon enhancement DEV10-ENH-001 is deferred and excluded from the defect count.
+
+#### Key Retesting Evidence
+
+- DEV07-E2E-002: layout suite 8/8 and manual retest 5/5 after flex layout correction.
+- DEV07-E2E-009/010: isolated Firefox tests passed; direct anchor offset error reduced from approximately 72.67 px to 0.33 px, within the 4 px tolerance. Firefox and Chromium full suites passed after correction.
+- DEV07-E2E-011: plain HTML diagnostic reproduced native-link focus behavior in the tested WebKit environment. Explicit tabindex=0 restored sequential focus. Four previously failing tests and all nine WebKit accessibility tests passed; subsequent full cross-browser regression passed. Internal browser setting was not established.
+- DEV07-UT-006 and DEV07-E2E-008: isolated/serial retests passed. Parallel resource contention is suspected, not confirmed. No permanent timeout increase or worker configuration change was made.
+- DEV07-006: light-mode muted foreground changed from `#64748b` to `#475569`. Static validation passed; targeted accessibility E2E 27/27 passed in 1.3 minutes; manual visual checks 10/10 passed. A design-token limitation was confirmed, not a rendered normal-text WCAG violation. Final full regression passed after the change.
+
+### Final Regression Testing
+
+Environment: Windows, Node.js 26.15.0, npm 12.2.3, Vitest 5.1.2, Vite 8.4.3, Playwright 1.66.0.
+
+| Validation | Result |
+| --- | --- |
+| Branch and tracked whitespace check | Passed |
+| Application TypeScript | Passed |
+| E2E TypeScript | Passed |
+| Oxlint | 0 warnings, 0 errors; 92 files, 144 rules |
+| ESLint | Passed |
+| Unit/integration | 200/200; 17 files; 17.31 s |
+| Production build | Passed |
+| E2E | 147/147; 9.0 minutes |
+| Production dependency audit | 0 reported vulnerabilities |
+| Full dependency audit | 5 moderate vulnerabilities; unresolved |
+
+Commands used:
+
+```powershell
+npm run type-check
+npm run type-check:e2e
+npm run lint
+npm run test:unit -- --run --maxWorkers=1
+npm run build
+npm run test:e2e -- --workers=1 --reporter=line,html
+npm audit --omit=dev
+npm audit
+```
+
+### Production Build Metrics
+
+| Metric | Result |
+| --- | ---: |
+| Modules transformed | 2,979 |
+| Build duration | 11.77 s |
+| HTML / gzip | 0.41 / 0.28 kB |
+| CSS / gzip | 32.26 / 7.37 kB |
+| Main JS / gzip | 240.97 / 85.88 kB |
+| Total JS / gzip | 251.35 / 90.90 kB |
+| Profile image | 14.57 kB |
+| Font assets (seven subsets) | 218.81 kB |
+
+| JavaScript chunk | kB | Gzip kB |
+| --- | ---: | ---: |
+| Main | 240.97 | 85.88 |
+| HomeView | 1.85 | 0.92 |
+| ProjectsView | 1.70 | 0.85 |
+| ProjectDetailView | 4.13 | 1.74 |
+| NotFoundView | 1.48 | 0.76 |
+| EmptyState | 1.05 | 0.59 |
+| ArrowRight | 0.17 | 0.16 |
+
+Totals are sums of displayed rounded chunk sizes. Lazy route chunks do not all represent initial page downloads. Bundle attribution and final performance optimization remain pending.
+
+### Regression Comparison
+
+| Metric | Development 06 | Development 07 |
+| --- | ---: | ---: |
+| Unit/integration cases passed | 72 | 200 |
+| E2E executions passed | 3 | 147 |
+| CSS / gzip (kB) | 29.14 / 6.65 | 32.26 / 7.37 |
+| Total JS / gzip (kB) | 88.68 / 34.46 | 251.35 / 90.90 |
+| Production audit findings | 0 | 0 |
+| Full audit findings | 5 | 5 |
+
+### Known Security Issues
+
+The same five moderate vulnerabilities remain in the development dependency chain involving `@vue/test-utils`, `js-beautify`, `glob`, `editorconfig`, and `minimatch`. Advisories: GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g, GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4. npm proposes a forced downgrade to `@vue/test-utils@2.4.11` and reports a breaking change. This was not applied. Review compatible fixes and reassess development-environment risks before deployment. Zero production audit findings do not establish absence of all security risks.
+
+### Technical Notes and Limitations
+
+- Homepage sections are placeholders; complete homepage implementation is Development 08. Markdown rendering and sanitization remain Development 09 work.
+- Final E2E regression used the Vite development server, not production preview. Production build succeeded separately.
+- Single-worker execution mitigates intermittent timeouts; root causes remain unconfirmed.
+- Individual traceability of the 38 automated testing requirements was not reverified; area-level acceptance was used.
+- Full WCAG 2.2 AA compliance, code coverage, screen-reader testing, and actual Safari compatibility have not been established.
+- Theme flash prevention and final performance assessment remain pending.
+- Favicon and optional project/certification assets remain pending; review public contact information and documents before deployment.
+- Historical defect evidence is incomplete for some records; do not interpret the register as an independent audit.
+- Tracked whitespace check passed; staged whitespace check including new files is required before commit.
+- Development 01–03 historical documentation is not present in this file and has not been reconstructed.
+
+### Status
+
+Implementation, manual validation, automated testing, defect review, and final regression completed with documented limitations. Development documentation prepared for review. Git commit, push, and pull request merge pending.
+
+Next development phase after merge: Development 08 — Homepage Implementation.

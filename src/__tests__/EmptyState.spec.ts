@@ -137,4 +137,18 @@ describe('EmptyState', () => {
     expect(iconContainer.attributes('aria-hidden')).toBe('true')
     expect(iconContainer.find('[data-testid="empty-state-icon"]').exists()).toBe(true)
   })
+
+  it('renders an h2 heading when headingLevel is h2', () => {
+    const wrapper = mount(EmptyState, {
+      props: {
+        title: 'No data available',
+        headingLevel: 'h2',
+      },
+    })
+
+    expect(wrapper.get('h2').text()).toBe('No data available')
+    expect(wrapper.find('h3').exists()).toBe(false)
+
+    wrapper.unmount()
+  })
 })

@@ -12,7 +12,7 @@ export const socialLinks = [
     label: 'LinkedIn',
 
     // TODO: Add your LinkedIn profile URL.
-    url: null,
+    url: 'https://www.linkedin.com/in/ricco-arisdy/',
   },
   {
     id: 'email',
