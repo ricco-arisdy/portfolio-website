@@ -2,9 +2,12 @@
 interface Props {
   title: string
   description?: string
+  headingLevel?: 'h2' | 'h3'
 }
 
-defineProps<Props>()
+withDefaults(defineProps<Props>(), {
+  headingLevel: 'h3',
+})
 </script>
 
 <template>
@@ -19,9 +22,9 @@ defineProps<Props>()
       <slot name="icon" />
     </div>
 
-    <h3 class="text-h4 font-semibold text-heading">
+    <component :is="headingLevel" class="text-h4 font-semibold text-heading">
       {{ title }}
-    </h3>
+    </component>
 
     <p v-if="description" class="max-w-sm text-small text-muted-foreground">
       {{ description }}

@@ -36,8 +36,9 @@ export default defineConfig({
     /* Base URL to use in actions like `await page.goto('/')`. */
     baseURL: process.env.CI ? 'http://localhost:4173' : 'http://localhost:5173',
 
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: 'on-first-retry',
+    /* Retain diagnostic artifacts when a test fails. */
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
 
     /* Only on CI systems run the tests headless */
     headless: !!process.env.CI,

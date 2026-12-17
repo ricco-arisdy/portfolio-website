@@ -1,11 +1,15 @@
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
+import { shallowMount } from '@vue/test-utils'
 
-import { mount } from '@vue/test-utils'
-import App from '../App.vue'
+import App from '@/App.vue'
+import MainLayout from '@/layouts/MainLayout.vue'
 
 describe('App', () => {
-  it('mounts renders properly', () => {
-    const wrapper = mount(App)
-    expect(wrapper.text()).toContain('You did it!')
+  it('renders the main application layout', () => {
+    const wrapper = shallowMount(App)
+
+    expect(wrapper.findComponent(MainLayout).exists()).toBe(true)
+
+    wrapper.unmount()
   })
 })

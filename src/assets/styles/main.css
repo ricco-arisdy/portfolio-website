@@ -123,6 +123,10 @@
   height: var(--navbar-height);
 }
 
+@utility anchor-offset {
+  scroll-margin-top: calc(var(--navbar-height) + 1px);
+}
+
 @utility touch-target {
   min-width: 2.75rem;
   min-height: 2.75rem;
