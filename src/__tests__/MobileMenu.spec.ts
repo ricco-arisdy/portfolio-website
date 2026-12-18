@@ -140,6 +140,10 @@ describe('MobileMenu', () => {
     vi.restoreAllMocks()
   })
 
+  // ==================================================
+  // 1. MENU STATE & NAVIGATION
+  // ==================================================
+
   // TC-MENU-001
   it('initially renders the navigation menu closed', () => {
     wrapper = mountMobileMenu()
@@ -215,6 +219,10 @@ describe('MobileMenu', () => {
     expect(getPanel().isVisible()).toBe(false)
   })
 
+  // ==================================================
+  // 2. KEYBOARD & POINTER INTERACTION
+  // ==================================================
+
   // TC-MENU-008
   it('closes the navigation menu when Escape is pressed', async () => {
     wrapper = mountMobileMenu()
@@ -278,6 +286,10 @@ describe('MobileMenu', () => {
     expect(getPanel().isVisible()).toBe(true)
   })
 
+  // ==================================================
+  // 3. RESPONSIVE BEHAVIOR
+  // ==================================================
+
   // TC-MENU-012
   it('closes the navigation menu when the desktop breakpoint is reached', async () => {
     wrapper = mountMobileMenu()
@@ -292,6 +304,10 @@ describe('MobileMenu', () => {
 
     expect(getPanel().isVisible()).toBe(false)
   })
+
+  // ==================================================
+  // 4. ACCESSIBILITY & ACTIVE STATE
+  // ==================================================
 
   // TC-MENU-013
   it('updates the accessible name according to the menu state', async () => {
@@ -373,6 +389,10 @@ describe('MobileMenu', () => {
     ).toBe(true)
   })
 
+  // ==================================================
+  // 5. LIFECYCLE MANAGEMENT
+  // ==================================================
+
   // TC-MENU-017
   it('removes registered event listeners when unmounted', () => {
     const addDocumentListener = vi.spyOn(document, 'addEventListener')
@@ -405,5 +425,334 @@ describe('MobileMenu', () => {
     expect(removeDocumentListener).toHaveBeenCalledWith('keydown', keyboardRegistration?.[1])
 
     expect(removeMediaQueryListener).toHaveBeenCalledWith('change', mediaRegistration?.[1])
+  })
+
+  // ==================================================
+  // 6. ADDITIONAL ACTIVE STATE TESTING
+  // ==================================================
+
+  // TC-MENU-018
+  it('handles an omitted activeSection prop without marking any navigation item as active', async () => {
+    wrapper = mount(MobileMenu, {
+      attachTo: document.body,
+      global: {
+        stubs: {
+          RouterLink: RouterLinkStub,
+        },
+      },
+    })
+
+    expect(wrapper.props('activeSection')).toBeUndefined()
+
+    await openMenu()
+
+    expect(getPanel().isVisible()).toBe(true)
+
+    expect(getPanel().findAll('a')).toHaveLength(NAVIGATION_ITEMS.length)
+
+    expect(getPanel().findAll('a[aria-current]')).toHaveLength(0)
+    expect(getPanel().findAll('a.underline')).toHaveLength(0)
+    expect(getPanel().findAll('a.bg-accent')).toHaveLength(0)
+
+    expect(getPanel().findAll('a.text-muted-foreground')).toHaveLength(NAVIGATION_ITEMS.length)
+  })
+
+  // TC-MENU-019
+  it('correctly activates every supported navigation item', async () => {
+    wrapper = mountMobileMenu()
+
+    await openMenu()
+
+    for (const item of NAVIGATION_ITEMS) {
+      await wrapper.setProps({
+        activeSection: item.id,
+      })
+
+      const activeLink = getPanel().get('a[aria-current="location"]')
+
+      expect(activeLink.text()).toBe(item.label)
+
+      expect(activeLink.classes()).toContain('bg-accent')
+      expect(activeLink.classes()).toContain('text-primary')
+      expect(activeLink.classes()).toContain('underline')
+      expect(activeLink.classes()).toContain('underline-offset-4')
+
+      expect(activeLink.classes()).not.toContain('text-muted-foreground')
+
+      expect(getPanel().findAll('a[aria-current]')).toHaveLength(1)
+      expect(getPanel().findAll('a.underline')).toHaveLength(1)
+      expect(getPanel().findAll('a.bg-accent')).toHaveLength(1)
+
+      expect(getPanel().findAll('a.text-muted-foreground')).toHaveLength(
+        NAVIGATION_ITEMS.length - 1,
+      )
+
+      expect(getPanel().isVisible()).toBe(true)
+    }
+  })
+
+  // TC-MENU-020
+  it('synchronizes the active section while the navigation menu is closed', async () => {
+    wrapper = mountMobileMenu('home')
+
+    expect(getPanel().isVisible()).toBe(false)
+
+    expect(getPanel().get('a[aria-current="location"]').text()).toBe('Home')
+
+    await wrapper.setProps({
+      activeSection: 'certifications',
+    })
+
+    expect(getPanel().isVisible()).toBe(false)
+    expect(getTrigger().attributes('aria-expanded')).toBe('false')
+
+    expect(getPanel().get('a[aria-current="location"]').text()).toBe('Certifications')
+
+    await openMenu()
+
+    expect(getPanel().isVisible()).toBe(true)
+
+    const activeLink = getPanel().get('a[aria-current="location"]')
+
+    expect(activeLink.text()).toBe('Certifications')
+    expect(activeLink.classes()).toContain('underline')
+    expect(activeLink.classes()).toContain('text-primary')
+
+    expect(getPanel().findAll('a[aria-current]')).toHaveLength(1)
+  })
+
+  // ==================================================
+  // 7. ADDITIONAL KEYBOARD & POINTER TESTING
+  // ==================================================
+
+  // TC-MENU-021
+  it('does not close the menu or prevent default for unrelated keyboard events', async () => {
+    wrapper = mountMobileMenu()
+
+    await openMenu()
+
+    const keys = ['Tab', 'Enter', 'ArrowDown', 'ArrowUp', 'a']
+
+    for (const key of keys) {
+      const event = new KeyboardEvent('keydown', {
+        key,
+        bubbles: true,
+        cancelable: true,
+      })
+
+      document.dispatchEvent(event)
+
+      await nextTick()
+
+      expect(event.defaultPrevented).toBe(false)
+      expect(getPanel().isVisible()).toBe(true)
+      expect(getTrigger().attributes('aria-expanded')).toBe('true')
+    }
+  })
+
+  // TC-MENU-022
+  it('does not steal focus or prevent default when Escape is pressed while the menu is closed', async () => {
+    wrapper = mountMobileMenu()
+
+    const externalButton = document.createElement('button')
+
+    externalButton.type = 'button'
+    externalButton.textContent = 'External action'
+
+    document.body.appendChild(externalButton)
+
+    try {
+      externalButton.focus()
+
+      expect(document.activeElement).toBe(externalButton)
+      expect(getPanel().isVisible()).toBe(false)
+
+      const event = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      })
+
+      externalButton.dispatchEvent(event)
+
+      await nextTick()
+
+      expect(event.defaultPrevented).toBe(false)
+      expect(document.activeElement).toBe(externalButton)
+      expect(getPanel().isVisible()).toBe(false)
+      expect(getTrigger().attributes('aria-expanded')).toBe('false')
+    } finally {
+      externalButton.remove()
+    }
+  })
+
+  // TC-MENU-023
+  it('keeps the menu open during pointerdown on the trigger and closes it on click', async () => {
+    wrapper = mountMobileMenu()
+
+    await openMenu()
+
+    expect(getPanel().isVisible()).toBe(true)
+
+    getTrigger().element.dispatchEvent(
+      new Event('pointerdown', {
+        bubbles: true,
+      }),
+    )
+
+    await nextTick()
+
+    expect(getPanel().isVisible()).toBe(true)
+    expect(getTrigger().attributes('aria-expanded')).toBe('true')
+
+    await getTrigger().trigger('click')
+
+    expect(getPanel().isVisible()).toBe(false)
+    expect(getTrigger().attributes('aria-expanded')).toBe('false')
+
+    expect(getTrigger().attributes('aria-label')).toBe('Open navigation menu')
+  })
+
+  // ==================================================
+  // 8. ADDITIONAL ROUTE SYNCHRONIZATION
+  // ==================================================
+
+  // TC-MENU-024
+  it('closes the navigation menu when only the route hash changes', async () => {
+    route.fullPath = '/#about'
+
+    wrapper = mountMobileMenu('about')
+
+    await openMenu()
+
+    expect(getPanel().isVisible()).toBe(true)
+
+    route.fullPath = '/#skills'
+
+    await nextTick()
+
+    expect(getPanel().isVisible()).toBe(false)
+    expect(getTrigger().attributes('aria-expanded')).toBe('false')
+
+    expect(getTrigger().attributes('aria-label')).toBe('Open navigation menu')
+
+    await wrapper.setProps({
+      activeSection: 'skills',
+    })
+
+    await openMenu()
+
+    expect(getPanel().isVisible()).toBe(true)
+
+    expect(getPanel().get('a[aria-current="location"]').text()).toBe('Skills')
+  })
+
+  // TC-MENU-025
+  it('closes the navigation menu when only the route query changes', async () => {
+    route.fullPath = '/?source=portfolio#about'
+
+    wrapper = mountMobileMenu('about')
+
+    await openMenu()
+
+    expect(getPanel().isVisible()).toBe(true)
+
+    route.fullPath = '/?source=resume#about'
+
+    await nextTick()
+
+    expect(getPanel().isVisible()).toBe(false)
+    expect(getTrigger().attributes('aria-expanded')).toBe('false')
+
+    expect(getTrigger().attributes('aria-label')).toBe('Open navigation menu')
+
+    await openMenu()
+
+    expect(getPanel().isVisible()).toBe(true)
+
+    expect(getPanel().get('a[aria-current="location"]').text()).toBe('About')
+  })
+
+  // ==================================================
+  // 9. ADDITIONAL RESPONSIVE & RECOVERY TESTING
+  // ==================================================
+
+  // TC-MENU-026
+  it('remains closed after returning from the desktop breakpoint to mobile', async () => {
+    wrapper = mountMobileMenu('experience')
+
+    await openMenu()
+
+    expect(getPanel().isVisible()).toBe(true)
+
+    // Mobile -> Desktop
+    changeDesktopViewport(true)
+
+    await nextTick()
+
+    expect(getPanel().isVisible()).toBe(false)
+    expect(getTrigger().attributes('aria-expanded')).toBe('false')
+
+    // Desktop -> Mobile
+    changeDesktopViewport(false)
+
+    await nextTick()
+
+    expect(getPanel().isVisible()).toBe(false)
+    expect(getTrigger().attributes('aria-expanded')).toBe('false')
+
+    expect(getTrigger().attributes('aria-label')).toBe('Open navigation menu')
+
+    // The menu can still be opened manually.
+    await openMenu()
+
+    expect(getPanel().isVisible()).toBe(true)
+    expect(getTrigger().attributes('aria-expanded')).toBe('true')
+
+    expect(getPanel().get('a[aria-current="location"]').text()).toBe('Experience')
+  })
+
+  // TC-MENU-027
+  it('can reopen the navigation menu after Escape closes it', async () => {
+    wrapper = mountMobileMenu('contact')
+
+    await openMenu()
+
+    expect(getPanel().isVisible()).toBe(true)
+
+    const escapeEvent = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      bubbles: true,
+      cancelable: true,
+    })
+
+    document.dispatchEvent(escapeEvent)
+
+    await nextTick()
+
+    expect(escapeEvent.defaultPrevented).toBe(true)
+    expect(getPanel().isVisible()).toBe(false)
+    expect(getTrigger().attributes('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(getTrigger().element)
+
+    await openMenu()
+
+    expect(getPanel().isVisible()).toBe(true)
+    expect(getTrigger().attributes('aria-expanded')).toBe('true')
+
+    expect(getTrigger().attributes('aria-label')).toBe('Close navigation menu')
+
+    const activeLink = getPanel().get('a[aria-current="location"]')
+
+    expect(activeLink.text()).toBe('Contact')
+    expect(activeLink.classes()).toContain('underline')
+
+    expect(getPanel().findAll('a[aria-current]')).toHaveLength(1)
+
+    await pressEscape()
+
+    expect(getPanel().isVisible()).toBe(false)
+    expect(getTrigger().attributes('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(getTrigger().element)
   })
 })

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 
 import {
   getBrandLink,
@@ -31,12 +31,16 @@ const PROJECTS = [
 ] as const
 
 const HOME_SECTIONS = [
-  { id: 'about', label: 'About' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'certifications', label: 'Certifications' },
-  { id: 'contact', label: 'Contact' },
+  { id: 'about', label: 'About', regionName: 'About' },
+  { id: 'experience', label: 'Experience', regionName: 'Experience' },
+  { id: 'skills', label: 'Skills', regionName: 'Skills' },
+  { id: 'projects', label: 'Projects', regionName: 'Featured Projects' },
+  {
+    id: 'certifications',
+    label: 'Certifications',
+    regionName: 'Certifications',
+  },
+  { id: 'contact', label: 'Contact', regionName: 'Contact' },
 ] as const
 
 const DIRECT_ROUTES = [
@@ -65,6 +69,39 @@ const DIRECT_ROUTES = [
     heading: 'Page Not Found',
   },
 ] as const
+
+// ==================================================
+// A. NAVIGATION ASSERTION HELPERS
+// ==================================================
+
+async function expectActiveNavigation(page: Page, label: string) {
+  const navigation = getDesktopNavigation(page)
+
+  await expect(navigation).toBeVisible()
+
+  await expect(
+    navigation.getByRole('link', {
+      name: label,
+      exact: true,
+    }),
+  ).toHaveAttribute('aria-current', 'location')
+
+  await expect(navigation.locator('[aria-current]')).toHaveCount(1)
+}
+
+async function expectNoActiveNavigation(page: Page) {
+  const navigation = getDesktopNavigation(page)
+
+  await expect(navigation).toBeVisible()
+
+  await expect(navigation.getByRole('link')).toHaveCount(7)
+
+  await expect(navigation.locator('[aria-current]')).toHaveCount(0)
+}
+
+// ==================================================
+// B. NAVIGATION & ROUTING TESTING
+// ==================================================
 
 test.describe('Navigation & Routing', () => {
   test.beforeEach(async ({ page }) => {
@@ -110,26 +147,34 @@ test.describe('Navigation & Routing', () => {
 
     for (const section of HOME_SECTIONS) {
       await test.step(`Navigate to ${section.label}`, async () => {
-        // Act
-        await navigation
-          .getByRole('link', {
-            name: section.label,
-            exact: true,
-          })
-          .click()
+        const link = navigation.getByRole('link', {
+          name: section.label,
+          exact: true,
+        })
 
-        // Assert
+        const region = page.getByRole('region', {
+          name: section.regionName,
+          exact: true,
+        })
+
+        // Assert: navigation destination
+        await expect(link).toHaveAttribute('href', `/#${section.id}`)
+
+        // Act
+        await link.click()
+
+        // Assert: route and destination section
         await expect(page).toHaveURL(`/#${section.id}`)
 
-        await expect(
-          page.getByRole('region', {
-            name: section.label,
-            exact: true,
-          }),
-        ).toBeVisible()
+        await expect(region).toHaveAttribute('id', section.id)
+
+        await expect(region).toBeVisible()
+
+        await expect(region).toBeInViewport()
       })
     }
 
+    // Act: return to homepage
     await navigation
       .getByRole('link', {
         name: 'Home',
@@ -137,15 +182,18 @@ test.describe('Navigation & Routing', () => {
       })
       .click()
 
+    // Assert
     await expect(page).toHaveURL('/')
 
-    await expect(
-      page.getByRole('heading', {
-        level: 1,
-        name: HOME_HEADING,
-        exact: true,
-      }),
-    ).toBeVisible()
+    const homeHeading = page.getByRole('heading', {
+      level: 1,
+      name: HOME_HEADING,
+      exact: true,
+    })
+
+    await expect(homeHeading).toBeVisible()
+
+    await expect(homeHeading).toBeInViewport()
   })
 
   // E2E-NAV-003
@@ -204,33 +252,94 @@ test.describe('Navigation & Routing', () => {
     await expect(navigation).toBeHidden()
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
 
-    await expect(
-      page.getByRole('region', {
-        name: 'About',
-        exact: true,
-      }),
-    ).toBeVisible()
+    const aboutSection = page.getByRole('region', {
+      name: 'About',
+      exact: true,
+    })
+
+    await expect(aboutSection).toHaveAttribute('id', 'about')
+
+    await expect(aboutSection).toBeVisible()
+
+    await expect(aboutSection).toBeInViewport()
   })
 
   // E2E-NAV-005
   test('closes mobile navigation on outside click', async ({ page }) => {
     // Arrange
     await page.setViewportSize(MOBILE_VIEWPORT)
-    await page.goto('/')
+    await page.goto('/projects')
 
     const toggle = getMobileMenuToggle(page)
     const navigation = getMobileNavigation(page)
 
+    const heading = page.getByRole('heading', {
+      level: 1,
+      name: 'Projects',
+      exact: true,
+    })
+
+    await expect(heading).toBeVisible()
+
     await toggle.click()
+
     await expect(navigation).toBeVisible()
 
-    // Act
-    await getBrandLink(page).click()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+
+    // Find a non-interactive point outside the mobile menu.
+    // The heading may be covered by the menu on a narrow viewport.
+    const outsidePoint = await page.evaluate(() => {
+      const header = document.getElementById('app-navbar')
+      const menu = document.getElementById('mobile-navigation')
+      const main = document.getElementById('main-content')
+
+      if (!header || !menu || !main) {
+        return null
+      }
+
+      const headerRect = header.getBoundingClientRect()
+      const menuRect = menu.getBoundingClientRect()
+
+      const startY = Math.ceil(Math.max(headerRect.bottom, menuRect.bottom)) + 8
+
+      for (let y = startY; y < window.innerHeight - 8; y += 16) {
+        for (let x = 16; x < window.innerWidth - 8; x += 16) {
+          const target = document.elementFromPoint(x, y)
+
+          if (
+            target &&
+            main.contains(target) &&
+            !target.closest(
+              'a, button, input, select, textarea, label, [role="button"], [role="link"], [contenteditable]',
+            )
+          ) {
+            return { x, y }
+          }
+        }
+      }
+
+      return null
+    })
+
+    expect(
+      outsidePoint,
+      'A non-interactive point outside the mobile navigation must exist.',
+    ).not.toBeNull()
+
+    // Act: click outside the menu without triggering navigation.
+    await page.mouse.click(outsidePoint!.x, outsidePoint!.y)
 
     // Assert
-    await expect(page).toHaveURL('/')
+    await expect(page).toHaveURL('/projects')
+
     await expect(navigation).toBeHidden()
+
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+
+    await expect(toggle).toHaveAccessibleName('Open navigation menu')
+
+    await expect(heading).toBeVisible()
   })
 
   // E2E-NAV-006
@@ -493,6 +602,8 @@ test.describe('Navigation & Routing', () => {
       }),
     ).toBeVisible()
 
+    await expectNoActiveNavigation(page)
+
     // Act
     await page
       .getByRole('link', {
@@ -511,6 +622,8 @@ test.describe('Navigation & Routing', () => {
         exact: true,
       }),
     ).toBeVisible()
+
+    await expectActiveNavigation(page, 'Projects')
   })
 
   // E2E-NAV-013
@@ -533,6 +646,8 @@ test.describe('Navigation & Routing', () => {
       }),
     ).toBeVisible()
 
+    await expectNoActiveNavigation(page)
+
     // Act
     await page
       .getByRole('link', {
@@ -552,8 +667,20 @@ test.describe('Navigation & Routing', () => {
       }),
     ).toBeVisible()
 
+    await expectActiveNavigation(page, 'Home')
+
     // Arrange
     await page.goto('/unknown-page')
+
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: 'Page Not Found',
+        exact: true,
+      }),
+    ).toBeVisible()
+
+    await expectNoActiveNavigation(page)
 
     // Act
     await page
@@ -574,5 +701,7 @@ test.describe('Navigation & Routing', () => {
         exact: true,
       }),
     ).toBeVisible()
+
+    await expectActiveNavigation(page, 'Projects')
   })
 })

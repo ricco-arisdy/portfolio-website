@@ -1,16 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { createMemoryHistory, createRouter } from 'vue-router'
 
 import AppFooter from '@/components/layout/AppFooter.vue'
 
 import type { Profile } from '@/types/profile'
-import type { SocialLink } from '@/types/socialLink'
 
 // ==================================================
-// A. MOCK PROFILE & SOCIAL LINK DATA
+// A. MOCK PROFILE DATA
 // ==================================================
 
-const { mockProfile, mockSocialLinks } = vi.hoisted(() => ({
+const { mockProfile } = vi.hoisted(() => ({
   mockProfile: {
     fullName: 'Test Developer',
     headline: 'Junior Mobile Developer | Software QA Enthusiast',
@@ -22,44 +22,11 @@ const { mockProfile, mockSocialLinks } = vi.hoisted(() => ({
     cvUrl: null,
     availability: 'open-to-work',
   } satisfies Profile,
-
-  mockSocialLinks: [] as SocialLink[],
 }))
 
 vi.mock('@/data/profile', () => ({
   profile: mockProfile,
 }))
-
-vi.mock('@/data/socialLink', () => ({
-  socialLinks: mockSocialLinks,
-}))
-
-const validSocialLinks: SocialLink[] = [
-  {
-    id: 'github',
-    label: 'GitHub',
-    url: 'https://github.com/example',
-  },
-  {
-    id: 'linkedin',
-    label: 'LinkedIn',
-    url: 'https://www.linkedin.com/in/example/',
-  },
-  {
-    id: 'email',
-    label: 'Email',
-    url: 'mailto:developer@example.com',
-  },
-  {
-    id: 'whatsapp',
-    label: 'WhatsApp',
-    url: 'https://wa.me/123456789',
-  },
-]
-
-function setSocialLinks(links: SocialLink[]) {
-  mockSocialLinks.splice(0, mockSocialLinks.length, ...links.map((link) => ({ ...link })))
-}
 
 // ==================================================
 // B. BROWSER API MOCKS
@@ -86,14 +53,37 @@ const matchMedia = vi.fn<typeof window.matchMedia>((query) => ({
 
 enableAutoUnmount(afterEach)
 
-function mountFooter() {
-  return mount(AppFooter)
+async function mountFooter(initialPath = '/') {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      {
+        path: '/',
+        name: 'home',
+        component: { template: '<div>Home</div>' },
+      },
+      {
+        path: '/projects',
+        name: 'projects',
+        component: { template: '<div>Projects</div>' },
+      },
+    ],
+  })
+
+  await router.push(initialPath)
+  await router.isReady()
+
+  const wrapper = mount(AppFooter, {
+    global: {
+      plugins: [router],
+    },
+  })
+
+  return { wrapper, router }
 }
 
 describe('AppFooter', () => {
   beforeEach(() => {
-    setSocialLinks(validSocialLinks)
-
     prefersReducedMotion = false
 
     scrollTo.mockClear()
@@ -114,8 +104,8 @@ describe('AppFooter', () => {
   // ==================================================
 
   // TC-FOOTER-001
-  it('renders the profile full name', () => {
-    const wrapper = mountFooter()
+  it('renders the profile full name', async () => {
+    const { wrapper } = await mountFooter()
 
     const paragraphs = wrapper.get('footer').findAll('p')
 
@@ -123,232 +113,30 @@ describe('AppFooter', () => {
   })
 
   // TC-FOOTER-002
-  it('renders the profile headline', () => {
-    const wrapper = mountFooter()
+  it('renders the profile headline', async () => {
+    const { wrapper } = await mountFooter()
 
     const paragraphs = wrapper.get('footer').findAll('p')
 
     expect(paragraphs.map((paragraph) => paragraph.text())).toContain(mockProfile.headline)
   })
 
-  // ==================================================
-  // E. SOCIAL LINK VALIDATION
-  // ==================================================
-
   // TC-FOOTER-003
-  it('renders all valid social links', () => {
-    const wrapper = mountFooter()
+  it('does not render social links in the footer', async () => {
+    const { wrapper } = await mountFooter()
 
-    const navigation = wrapper.get('nav[aria-label="Social links"]')
-    const links = navigation.findAll('a')
-
-    expect(links).toHaveLength(validSocialLinks.length)
-
-    expect(links.map((link) => link.attributes('aria-label'))).toEqual(
-      validSocialLinks.map((link) => link.label),
-    )
-
-    expect(links.map((link) => link.attributes('href'))).toEqual(
-      validSocialLinks.map((link) => link.url),
-    )
+    expect(wrapper.get('footer').findAll('a')).toHaveLength(0)
   })
+
+  // ==================================================
+  // E. COPYRIGHT
+  // ==================================================
 
   // TC-FOOTER-004
-  it('does not render social links with null URLs', () => {
-    setSocialLinks([
-      {
-        id: 'github',
-        label: 'GitHub',
-        url: null,
-      },
-      {
-        id: 'linkedin',
-        label: 'LinkedIn',
-        url: 'https://www.linkedin.com/in/example/',
-      },
-    ])
-
-    const wrapper = mountFooter()
-
-    expect(wrapper.find('a[aria-label="GitHub"]').exists()).toBe(false)
-    expect(wrapper.find('a[aria-label="LinkedIn"]').exists()).toBe(true)
-  })
-
-  // TC-FOOTER-005
-  it('does not render social links with empty or whitespace-only URLs', () => {
-    setSocialLinks([
-      {
-        id: 'github',
-        label: 'GitHub',
-        url: '',
-      },
-      {
-        id: 'linkedin',
-        label: 'LinkedIn',
-        url: '   ',
-      },
-      {
-        id: 'email',
-        label: 'Email',
-        url: 'mailto:developer@example.com',
-      },
-    ])
-
-    const wrapper = mountFooter()
-
-    expect(wrapper.find('a[aria-label="GitHub"]').exists()).toBe(false)
-    expect(wrapper.find('a[aria-label="LinkedIn"]').exists()).toBe(false)
-    expect(wrapper.find('a[aria-label="Email"]').exists()).toBe(true)
-  })
-
-  // TC-FOOTER-006
-  it('does not render social links with malformed URLs', () => {
-    setSocialLinks([
-      {
-        id: 'github',
-        label: 'GitHub',
-        url: 'not-a-valid-url',
-      },
-      {
-        id: 'linkedin',
-        label: 'LinkedIn',
-        url: 'https://',
-      },
-      {
-        id: 'email',
-        label: 'Email',
-        url: 'mailto:',
-      },
-      {
-        id: 'whatsapp',
-        label: 'WhatsApp',
-        url: 'https://wa.me/123456789',
-      },
-    ])
-
-    const wrapper = mountFooter()
-
-    expect(wrapper.find('a[aria-label="GitHub"]').exists()).toBe(false)
-    expect(wrapper.find('a[aria-label="LinkedIn"]').exists()).toBe(false)
-    expect(wrapper.find('a[aria-label="Email"]').exists()).toBe(false)
-    expect(wrapper.find('a[aria-label="WhatsApp"]').exists()).toBe(true)
-  })
-
-  // TC-FOOTER-007
-  it('does not render social links with unsupported URL protocols', () => {
-    setSocialLinks([
-      {
-        id: 'github',
-        label: 'GitHub',
-        url: 'http://github.com/example',
-      },
-      {
-        id: 'linkedin',
-        label: 'LinkedIn',
-        url: 'javascript:void(0)',
-      },
-      {
-        id: 'email',
-        label: 'Email',
-        url: 'data:text/plain,example',
-      },
-      {
-        id: 'whatsapp',
-        label: 'WhatsApp',
-        url: 'ftp://example.com',
-      },
-    ])
-
-    const wrapper = mountFooter()
-
-    expect(wrapper.findAll('a')).toHaveLength(0)
-  })
-
-  // ==================================================
-  // F. EXTERNAL LINK SECURITY
-  // ==================================================
-
-  // TC-FOOTER-008
-  it('opens external social links in a new tab', () => {
-    const wrapper = mountFooter()
-
-    const navigation = wrapper.get('nav[aria-label="Social links"]')
-
-    const externalLinks = navigation.findAll('a:not([aria-label="Email"])')
-
-    expect(externalLinks).toHaveLength(3)
-
-    expect(externalLinks.every((link) => link.attributes('target') === '_blank')).toBe(true)
-  })
-
-  // TC-FOOTER-009
-  it('applies security attributes to external social links', () => {
-    const wrapper = mountFooter()
-
-    const navigation = wrapper.get('nav[aria-label="Social links"]')
-
-    const externalLinks = navigation.findAll('a:not([aria-label="Email"])')
-
-    expect(externalLinks).toHaveLength(3)
-
-    expect(
-      externalLinks.every((link) => {
-        const rel = link.attributes('rel')?.split(/\s+/) ?? []
-
-        return rel.includes('noopener') && rel.includes('noreferrer')
-      }),
-    ).toBe(true)
-  })
-
-  // TC-FOOTER-010
-  it('renders the email link without opening a new tab', () => {
-    const wrapper = mountFooter()
-
-    const emailLink = wrapper.get('a[aria-label="Email"]')
-
-    expect(emailLink.attributes('href')).toBe('mailto:developer@example.com')
-
-    expect(emailLink.attributes('target')).toBeUndefined()
-    expect(emailLink.attributes('rel')).toBeUndefined()
-  })
-
-  // TC-FOOTER-011
-  it('hides social navigation when no valid social links are available', () => {
-    setSocialLinks([
-      {
-        id: 'github',
-        label: 'GitHub',
-        url: null,
-      },
-      {
-        id: 'linkedin',
-        label: 'LinkedIn',
-        url: '',
-      },
-      {
-        id: 'email',
-        label: 'Email',
-        url: 'mailto:',
-      },
-    ])
-
-    const wrapper = mountFooter()
-
-    expect(wrapper.find('nav[aria-label="Social links"]').exists()).toBe(false)
-
-    expect(wrapper.get('footer').text()).toContain(mockProfile.fullName)
-    expect(wrapper.get('button').text()).toContain('Back to Top')
-  })
-
-  // ==================================================
-  // G. COPYRIGHT
-  // ==================================================
-
-  // TC-FOOTER-012
-  it('renders the copyright using the current system year', () => {
+  it('renders the copyright using the current system year', async () => {
     vi.setSystemTime(new Date(2031, 5, 15))
 
-    const wrapper = mountFooter()
+    const { wrapper } = await mountFooter()
 
     expect(wrapper.get('footer').text()).toContain(
       `© 2031 ${mockProfile.fullName}. All rights reserved.`,
@@ -356,19 +144,29 @@ describe('AppFooter', () => {
   })
 
   // ==================================================
-  // H. SCROLL BEHAVIOR
+  // F. BACK TO TOP BUTTON
   // ==================================================
 
-  // TC-FOOTER-013
-  it('scrolls smoothly to the top when the Back to Top button is clicked', async () => {
-    const wrapper = mountFooter()
+  // TC-FOOTER-005
+  it('renders the Back to Top button', async () => {
+    const { wrapper } = await mountFooter()
 
     const button = wrapper.get('button')
 
     expect(button.text()).toContain('Back to Top')
     expect(button.attributes('type')).toBe('button')
+    expect(button.attributes('disabled')).toBeUndefined()
+  })
 
-    await button.trigger('click')
+  // ==================================================
+  // G. SCROLL BEHAVIOR
+  // ==================================================
+
+  // TC-FOOTER-006
+  it('scrolls smoothly on the homepage without a hash', async () => {
+    const { wrapper, router } = await mountFooter('/')
+
+    await wrapper.get('button').trigger('click')
 
     expect(matchMedia).toHaveBeenCalledWith('(prefers-reduced-motion: reduce)')
 
@@ -378,13 +176,15 @@ describe('AppFooter', () => {
       top: 0,
       behavior: 'smooth',
     })
+
+    expect(router.currentRoute.value.fullPath).toBe('/')
   })
 
-  // TC-FOOTER-014
+  // TC-FOOTER-007
   it('scrolls instantly when reduced motion is preferred', async () => {
     prefersReducedMotion = true
 
-    const wrapper = mountFooter()
+    const { wrapper } = await mountFooter()
 
     await wrapper.get('button').trigger('click')
 
@@ -396,5 +196,90 @@ describe('AppFooter', () => {
       top: 0,
       behavior: 'instant',
     })
+  })
+
+  // TC-FOOTER-008
+  it('removes the homepage hash using router replacement', async () => {
+    const { wrapper, router } = await mountFooter('/#about')
+
+    const replace = vi.spyOn(router, 'replace')
+
+    await wrapper.get('button').trigger('click')
+    await flushPromises()
+
+    expect(replace).toHaveBeenCalledTimes(1)
+
+    expect(replace).toHaveBeenCalledWith({
+      path: '/',
+      query: {},
+      hash: '',
+    })
+
+    expect(router.currentRoute.value.hash).toBe('')
+    expect(router.currentRoute.value.fullPath).toBe('/')
+
+    expect(scrollTo).not.toHaveBeenCalled()
+  })
+
+  // TC-FOOTER-009
+  it('preserves query parameters when removing the homepage hash', async () => {
+    const { wrapper, router } = await mountFooter('/?source=portfolio#contact')
+
+    const replace = vi.spyOn(router, 'replace')
+
+    await wrapper.get('button').trigger('click')
+    await flushPromises()
+
+    expect(replace).toHaveBeenCalledWith({
+      path: '/',
+      query: { source: 'portfolio' },
+      hash: '',
+    })
+
+    expect(router.currentRoute.value.query).toEqual({
+      source: 'portfolio',
+    })
+
+    expect(router.currentRoute.value.hash).toBe('')
+    expect(router.currentRoute.value.fullPath).toBe('/?source=portfolio')
+
+    expect(scrollTo).not.toHaveBeenCalled()
+  })
+
+  // TC-FOOTER-010
+  it('scrolls to the top on a non-homepage route', async () => {
+    const { wrapper, router } = await mountFooter('/projects')
+
+    const replace = vi.spyOn(router, 'replace')
+
+    await wrapper.get('button').trigger('click')
+
+    expect(scrollTo).toHaveBeenCalledTimes(1)
+
+    expect(scrollTo).toHaveBeenCalledWith({
+      top: 0,
+      behavior: 'smooth',
+    })
+
+    expect(replace).not.toHaveBeenCalled()
+    expect(router.currentRoute.value.fullPath).toBe('/projects')
+  })
+
+  // TC-FOOTER-011
+  it('does not remove the hash on a non-homepage route', async () => {
+    const { wrapper, router } = await mountFooter('/projects#details')
+
+    const replace = vi.spyOn(router, 'replace')
+
+    await wrapper.get('button').trigger('click')
+
+    expect(replace).not.toHaveBeenCalled()
+
+    expect(scrollTo).toHaveBeenCalledWith({
+      top: 0,
+      behavior: 'smooth',
+    })
+
+    expect(router.currentRoute.value.hash).toBe('#details')
   })
 })

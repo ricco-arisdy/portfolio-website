@@ -1,40 +1,25 @@
 <script setup lang="ts">
-import { ArrowUp, CodeXml, BriefcaseBusiness, Mail, MessageCircle } from '@lucide/vue'
+import { ArrowUp } from '@lucide/vue'
+import { useRoute, useRouter } from 'vue-router'
 
-import { Button } from '@/components/ui/button'
 import { profile } from '@/data/profile'
-import { socialLinks } from '@/data/socialLink'
-import type { SocialPlatform } from '@/types/socialLink'
+
+const route = useRoute()
+const router = useRouter()
 
 const currentYear = new Date().getFullYear()
 
-const socialIcons = {
-  github: CodeXml,
-  linkedin: BriefcaseBusiness,
-  email: Mail,
-  whatsapp: MessageCircle,
-} satisfies Record<SocialPlatform, typeof CodeXml>
+async function scrollToTop() {
+  if (route.name === 'home' && route.hash) {
+    await router.replace({
+      path: route.path,
+      query: route.query,
+      hash: '',
+    })
 
-function isValidSocialUrl(url: string | null): url is string {
-  if (!url?.trim()) {
-    return false
+    return
   }
 
-  try {
-    const parsedUrl = new URL(url)
-
-    return (
-      (parsedUrl.protocol === 'https:' && Boolean(parsedUrl.hostname)) ||
-      (parsedUrl.protocol === 'mailto:' && Boolean(parsedUrl.pathname))
-    )
-  } catch {
-    return false
-  }
-}
-
-const availableSocialLinks = socialLinks.filter((link) => isValidSocialUrl(link.url))
-
-function scrollToTop() {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
   window.scrollTo({
@@ -46,55 +31,36 @@ function scrollToTop() {
 
 <template>
   <footer class="border-t border-border bg-surface">
-    <div class="page-container py-8">
-      <div class="flex flex-col gap-6">
-        <!-- Professional Identity & Social Links -->
-        <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <!-- Professional Identity -->
-          <div class="flex flex-col gap-1">
-            <p class="text-h4 font-semibold text-heading">
-              {{ profile.fullName }}
-            </p>
-
-            <p class="text-small text-muted-foreground">
-              {{ profile.headline }}
-            </p>
-          </div>
-
-          <!-- Social Links -->
-          <nav v-if="availableSocialLinks.length > 0" aria-label="Social links">
-            <ul class="flex flex-wrap items-center gap-2">
-              <li v-for="link in availableSocialLinks" :key="link.id">
-                <Button as-child variant="outline" size="icon" class="touch-target">
-                  <a
-                    :href="link.url ?? undefined"
-                    tabindex="0"
-                    :aria-label="link.label"
-                    :target="link.id === 'email' ? undefined : '_blank'"
-                    :rel="link.id === 'email' ? undefined : 'noopener noreferrer'"
-                  >
-                    <component :is="socialIcons[link.id]" class="size-5" aria-hidden="true" />
-                  </a>
-                </Button>
-              </li>
-            </ul>
-          </nav>
-        </div>
-
-        <!-- Divider -->
-        <div class="border-t border-border" aria-hidden="true" />
-
-        <!-- Copyright & Back to Top -->
-        <div class="flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between">
-          <p class="text-small text-muted-foreground">
-            &copy; {{ currentYear }} {{ profile.fullName }}. All rights reserved.
+    <div class="page-container py-4">
+      <div class="flex min-w-0 flex-col gap-2">
+        <!-- Professional identity -->
+        <div class="flex min-w-0 flex-col gap-1">
+          <p class="wrap-break-word text-lg font-semibold text-heading">
+            {{ profile.fullName }}
           </p>
 
-          <Button type="button" variant="ghost" class="touch-target" @click="scrollToTop">
+          <p class="wrap-break-word text-small text-muted-foreground">
+            {{ profile.headline }}
+          </p>
+        </div>
+
+        <!-- Copyright and back to top -->
+        <div
+          class="flex min-w-0 flex-col items-start gap-2 md:flex-row md:items-center md:justify-between"
+        >
+          <p class="wrap-break-word text-small text-muted-foreground">
+            © {{ currentYear }} {{ profile.fullName }}. All rights reserved.
+          </p>
+
+          <button
+            type="button"
+            class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md text-small font-medium text-foreground motion-safe:transition-colors motion-safe:duration-200 hover:text-primary"
+            @click="scrollToTop"
+          >
             Back to Top
 
-            <ArrowUp class="size-4" aria-hidden="true" />
-          </Button>
+            <ArrowUp class="size-4 shrink-0" aria-hidden="true" />
+          </button>
         </div>
       </div>
     </div>

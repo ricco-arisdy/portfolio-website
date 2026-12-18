@@ -105,7 +105,7 @@ test.describe('Scroll & Active Section', () => {
   })
 
   // E2E-SCROLL-002
-  test('updates the active section during manual scrolling', async ({ page }) => {
+  test('updates the active section during programmatic scrolling', async ({ page }) => {
     // Arrange
     await page.goto('/')
 
@@ -119,7 +119,7 @@ test.describe('Scroll & Active Section', () => {
         // Assert
         await expectActiveSection(page, section.label)
 
-        // Manual scrolling must not modify the URL.
+        // Programmatic scrolling must not modify the URL.
         await expect(page).toHaveURL('/')
       })
     }
@@ -594,5 +594,234 @@ test.describe('Scroll & Active Section', () => {
     await expect.poll(readScrollBehaviors).toContain('instant')
 
     expect(await readScrollBehaviors()).not.toContain('smooth')
+  })
+
+  // E2E-SCROLL-013
+  test('updates active navigation across SPA route transitions', async ({ page }) => {
+    // Arrange: initialize the application once.
+    await page.goto('/')
+
+    const navigation = getDesktopNavigation(page)
+    const main = page.getByRole('main')
+
+    await expect(navigation).toBeVisible()
+
+    await expectScrollPosition(page, 0)
+
+    await expectActiveSection(page, 'Home')
+
+    // Mark the current document to detect unexpected full-page reloads.
+    await page.evaluate(() => {
+      document.documentElement.setAttribute('data-e2e-spa-session', 'active')
+    })
+
+    const expectSameDocument = async () => {
+      await expect(page.locator('html')).toHaveAttribute('data-e2e-spa-session', 'active')
+    }
+
+    await test.step('Navigate from Home to Skills', async () => {
+      // Act
+      await navigation
+        .getByRole('link', {
+          name: 'Skills',
+          exact: true,
+        })
+        .click()
+
+      // Assert
+      await expect(page).toHaveURL('/#skills')
+
+      await expectAnchorPosition(page, 'skills')
+
+      await expectActiveSection(page, 'Skills')
+
+      await expectSameDocument()
+    })
+
+    await test.step('Navigate from homepage to projects listing', async () => {
+      // Act
+      await main
+        .getByRole('link', {
+          name: 'View Projects',
+          exact: true,
+        })
+        .click()
+
+      // Assert
+      await expect(page).toHaveURL('/projects')
+
+      await expect(
+        main.getByRole('heading', {
+          level: 1,
+          name: 'Projects',
+          exact: true,
+        }),
+      ).toBeVisible()
+
+      await expectScrollPosition(page, 0)
+
+      await expectActiveSection(page, 'Projects')
+
+      await expectSameDocument()
+    })
+
+    await test.step('Navigate from projects listing to project detail', async () => {
+      // Arrange
+      const projectLink = main.getByRole('link', {
+        name: 'View project: Palm Oil Plantation Management App',
+        exact: true,
+      })
+
+      await expect(projectLink).toHaveCount(1)
+
+      await expect(projectLink).toBeVisible()
+
+      // Act
+      await projectLink.click()
+
+      // Assert
+      await expect(page).toHaveURL('/projects/palm-oil-management')
+
+      await expect(
+        main.getByRole('heading', {
+          level: 1,
+          name: 'Palm Oil Plantation Management App',
+          exact: true,
+        }),
+      ).toBeVisible()
+
+      await expectScrollPosition(page, 0)
+
+      await expectActiveSection(page, 'Projects')
+
+      await expectSameDocument()
+    })
+
+    await test.step('Return from project detail to projects listing', async () => {
+      // Act
+      await main
+        .getByRole('link', {
+          name: 'Back to Projects',
+          exact: true,
+        })
+        .click()
+
+      // Assert
+      await expect(page).toHaveURL('/projects')
+
+      await expect(
+        main.getByRole('heading', {
+          level: 1,
+          name: 'Projects',
+          exact: true,
+        }),
+      ).toBeVisible()
+
+      await expectScrollPosition(page, 0)
+
+      await expectActiveSection(page, 'Projects')
+
+      await expectSameDocument()
+    })
+
+    await test.step('Navigate from projects listing to About', async () => {
+      // Act
+      await navigation
+        .getByRole('link', {
+          name: 'About',
+          exact: true,
+        })
+        .click()
+
+      // Assert
+      await expect(page).toHaveURL('/#about')
+
+      await expectAnchorPosition(page, 'about')
+
+      await expectActiveSection(page, 'About')
+
+      await expectSameDocument()
+    })
+
+    await test.step('Return from About to Home', async () => {
+      // Act
+      await navigation
+        .getByRole('link', {
+          name: 'Home',
+          exact: true,
+        })
+        .click()
+
+      // Assert
+      await expect(page).toHaveURL('/')
+
+      await expectScrollPosition(page, 0)
+
+      await expectActiveSection(page, 'Home')
+
+      await expectSameDocument()
+    })
+  })
+
+  // E2E-SCROLL-014
+  test('clears the hash and restores Home when using Back to Top', async ({ page }) => {
+    // Arrange: open the homepage with a Contact hash.
+    await page.goto('/#contact')
+
+    await expect(page).toHaveURL('/#contact')
+
+    await expectAnchorPosition(page, 'contact')
+
+    await expectActiveSection(page, 'Contact')
+
+    const contactSection = page.getByRole('region', {
+      name: 'Contact',
+      exact: true,
+    })
+
+    await expect(contactSection).toHaveAttribute('id', 'contact')
+
+    await expect(contactSection).toBeVisible()
+
+    await expect(contactSection).toBeInViewport()
+
+    expect(await getScrollPosition(page)).toBeGreaterThan(0)
+
+    const backToTopButton = page.getByRole('contentinfo').getByRole('button', {
+      name: 'Back to Top',
+      exact: true,
+    })
+
+    await expect(backToTopButton).toBeVisible()
+
+    // Act
+    await backToTopButton.click()
+
+    // Assert: the hash is cleared.
+    await expect(page).toHaveURL('/')
+
+    expect(await page.evaluate(() => window.location.hash)).toBe('')
+
+    // Assert: scroll position and active navigation are restored.
+    await expectScrollPosition(page, 0)
+
+    await expectActiveSection(page, 'Home')
+
+    const navigation = getDesktopNavigation(page)
+
+    await expect(
+      navigation.getByRole('link', {
+        name: 'Contact',
+        exact: true,
+      }),
+    ).not.toHaveAttribute('aria-current', 'location')
+
+    await expect(
+      page.getByRole('main').getByRole('heading', {
+        level: 1,
+        name: 'Muhamad Ricco Arisdy',
+        exact: true,
+      }),
+    ).toBeInViewport()
   })
 })
