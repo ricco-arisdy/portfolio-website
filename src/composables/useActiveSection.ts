@@ -13,7 +13,9 @@ export function useActiveSection() {
 
   let observer: IntersectionObserver | null = null
   let animationFrameId: number | null = null
+
   let mounted = false
+  let initialized = false
 
   let sections: {
     id: SectionId
@@ -25,7 +27,13 @@ export function useActiveSection() {
   }
 
   function updateActiveSection() {
-    if (route.name !== 'home' || sections.length === 0) {
+    if (route.name !== 'home') {
+      return
+    }
+
+    // Clear stale state when homepage sections are unavailable
+    if (sections.length === 0) {
+      activeSection.value = null
       return
     }
 
@@ -35,7 +43,7 @@ export function useActiveSection() {
       return
     }
 
-    // Contact is active at the bottom of the page
+    // Activate the last available section at the bottom of the page
     const documentHeight = document.documentElement.scrollHeight
 
     const isAtBottom = window.scrollY + window.innerHeight >= documentHeight - 2
@@ -153,15 +161,24 @@ export function useActiveSection() {
       return
     }
 
+    // Enable route-driven setup only after initial router readiness
+    initialized = true
+
     setupActiveSection()
   })
 
   watch(
     () => route.path,
     async () => {
+      // Initial setup is handled by the mounted lifecycle
+      if (!mounted || !initialized) {
+        return
+      }
+
       await nextTick()
 
-      if (!mounted) {
+      // Recheck lifecycle state after the asynchronous boundary
+      if (!mounted || !initialized) {
         return
       }
 
@@ -171,8 +188,11 @@ export function useActiveSection() {
       flush: 'post',
     },
   )
+
   onUnmounted(() => {
     mounted = false
+    initialized = false
+
     cleanupObserver()
   })
 

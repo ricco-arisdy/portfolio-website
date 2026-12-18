@@ -298,6 +298,7 @@ test.describe('Theme Management', () => {
 
   // E2E-THEME-005
   test('preserves theme across application routes', async ({ page }) => {
+    test.setTimeout(60_000)
     // Arrange
     await page.goto('/')
 

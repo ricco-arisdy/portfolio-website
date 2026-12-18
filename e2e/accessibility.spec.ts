@@ -68,7 +68,9 @@ test.describe('Accessibility & Keyboard', () => {
   })
 
   // E2E-A11Y-001
-  test('supports desktop keyboard navigation and visible focus indicators', async ({ page }) => {
+  test('supports desktop keyboard navigation and visible focus indicators', async ({
+    page,
+  }, testInfo) => {
     for (const colorScheme of ['light', 'dark'] as const) {
       await test.step(`Verify keyboard navigation in ${colorScheme} theme`, async () => {
         // Arrange
@@ -83,9 +85,35 @@ test.describe('Accessibility & Keyboard', () => {
         const navigation = getDesktopNavigation(page)
         const themeToggle = getThemeToggle(page)
 
+        const main = page.getByRole('main')
+
+        const heroHeading = main.getByRole('heading', {
+          level: 1,
+          name: 'Muhamad Ricco Arisdy',
+          exact: true,
+        })
+
+        const viewProjectsLink = main.getByRole('link', {
+          name: 'View Projects',
+          exact: true,
+        })
+
+        // Assert: application and homepage readiness
         await expect(navigation).toBeVisible()
 
         await expect(page.locator('html')).toHaveCSS('color-scheme', colorScheme)
+
+        await expect(main).toHaveCount(1)
+
+        await expect(heroHeading).toBeVisible()
+
+        await expect(viewProjectsLink).toHaveCount(1)
+
+        await expect(viewProjectsLink).toBeVisible()
+
+        await expect(viewProjectsLink).toBeEnabled()
+
+        await expect(viewProjectsLink).toHaveAttribute('href', '/projects')
 
         // Act & Assert: skip link
         await page.keyboard.press('Tab')
@@ -135,15 +163,48 @@ test.describe('Accessibility & Keyboard', () => {
 
         await expect(themeToggle).toBeFocused()
 
-        // Act & Assert: main content action
+        // Assert: main content action remains available
+        await expect(viewProjectsLink).toBeVisible()
+
+        await expect(viewProjectsLink).toBeEnabled()
+
+        await expect(themeToggle).toBeFocused()
+
+        // Act: continue keyboard navigation into main content
         await page.keyboard.press('Tab')
 
-        await expect(
-          page.getByRole('main').getByRole('link', {
-            name: 'View Projects',
-            exact: true,
-          }),
-        ).toBeFocused()
+        // Assert: main content action
+        try {
+          await expect(viewProjectsLink).toBeFocused()
+        } catch (error) {
+          const focusDiagnostics = await page.evaluate(() => {
+            const activeElement = document.activeElement
+
+            return {
+              url: window.location.href,
+              readyState: document.readyState,
+              documentHasFocus: document.hasFocus(),
+              activeElement: activeElement
+                ? {
+                    tagName: activeElement.tagName,
+                    id: activeElement.id,
+                    text: activeElement.textContent?.trim().slice(0, 200),
+                    ariaLabel: activeElement.getAttribute('aria-label'),
+                    href: activeElement.getAttribute('href'),
+                    tabIndex: activeElement.getAttribute('tabindex'),
+                    outerHTML: activeElement.outerHTML.slice(0, 2000),
+                  }
+                : null,
+            }
+          })
+
+          await testInfo.attach(`keyboard-focus-diagnostics-${colorScheme}`, {
+            body: JSON.stringify(focusDiagnostics, null, 2),
+            contentType: 'application/json',
+          })
+
+          throw error
+        }
 
         // Act & Assert: reverse keyboard navigation
         await page.keyboard.press('Shift+Tab')
@@ -314,6 +375,7 @@ test.describe('Accessibility & Keyboard', () => {
     const navigation = getMobileNavigation(page)
 
     const controlledPanel = page.locator('#mobile-navigation')
+    const decorativeIcon = toggle.locator('svg')
 
     // Assert: closed state
     await expect(toggle).toHaveAccessibleName('Open navigation menu')
@@ -327,6 +389,13 @@ test.describe('Accessibility & Keyboard', () => {
     await expect(controlledPanel).toBeHidden()
 
     await expect(navigation).toHaveCount(0)
+
+    // Assert: closed-state decorative icon
+    await expect(decorativeIcon).toHaveCount(1)
+
+    await expect(decorativeIcon).toBeVisible()
+
+    await expect(decorativeIcon).toHaveAttribute('aria-hidden', 'true')
 
     // Act: open using Space
     await toggle.focus()
@@ -343,6 +412,13 @@ test.describe('Accessibility & Keyboard', () => {
     await expect(navigation).toHaveAccessibleName('Mobile navigation')
 
     await expect(navigation).toHaveAttribute('id', 'mobile-navigation')
+
+    // Assert: opened-state decorative icon
+    await expect(decorativeIcon).toHaveCount(1)
+
+    await expect(decorativeIcon).toBeVisible()
+
+    await expect(decorativeIcon).toHaveAttribute('aria-hidden', 'true')
 
     await expect(navigation.getByRole('link')).toHaveCount(NAVIGATION_LABELS.length)
 
@@ -368,6 +444,13 @@ test.describe('Accessibility & Keyboard', () => {
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
 
     await expect(toggle).toHaveAccessibleName('Open navigation menu')
+
+    // Assert: restored decorative icon
+    await expect(decorativeIcon).toHaveCount(1)
+
+    await expect(decorativeIcon).toBeVisible()
+
+    await expect(decorativeIcon).toHaveAttribute('aria-hidden', 'true')
   })
 
   // E2E-A11Y-006
@@ -505,8 +588,10 @@ test.describe('Accessibility & Keyboard', () => {
     await expect(page.locator('html')).toHaveCSS('color-scheme', 'light')
   })
 
-  // E2E-A11Y-008
-  test('exposes active navigation using ARIA and non-color indicators', async ({ page }) => {
+  // E2E-A11Y-008A
+  test('exposes desktop active navigation using ARIA and non-color indicators', async ({
+    page,
+  }) => {
     // Arrange
     await page.goto('/')
 
@@ -531,10 +616,9 @@ test.describe('Accessibility & Keyboard', () => {
 
     // Act: navigate using keyboard
     await aboutLink.focus()
-
     await page.keyboard.press('Enter')
 
-    // Assert
+    // Assert: active section after navigation
     await expect(page).toHaveURL('/#about')
 
     await expect(aboutLink).toHaveAttribute('aria-current', 'location')
@@ -544,18 +628,39 @@ test.describe('Accessibility & Keyboard', () => {
     await expect(homeLink).not.toHaveAttribute('aria-current', 'location')
 
     await expect(desktopNavigation.locator('[aria-current="location"]')).toHaveCount(1)
+  })
 
-    // Arrange: mobile viewport
+  // E2E-A11Y-008B
+  test('exposes mobile active navigation using ARIA and non-color indicators', async ({ page }) => {
+    // Arrange: independent mobile viewport
     await page.setViewportSize(MOBILE_VIEWPORT)
 
     await page.goto('/#about')
 
+    const desktopNavigation = getDesktopNavigation(page)
     const toggle = getMobileMenuToggle(page)
     const mobileNavigation = getMobileNavigation(page)
 
-    // Act
-    await toggle.focus()
+    const aboutSection = page.getByRole('region', {
+      name: 'About',
+      exact: true,
+    })
 
+    // Assert: initial route and layout
+    await expect(page).toHaveURL('/#about')
+
+    await expect(aboutSection).toBeVisible()
+
+    await expect(aboutSection).toBeInViewport()
+
+    await expect(desktopNavigation).toBeHidden()
+
+    await expect(toggle).toBeVisible()
+
+    await expect(mobileNavigation).toBeHidden()
+
+    // Act: open mobile navigation using keyboard
+    await toggle.focus()
     await page.keyboard.press('Enter')
 
     // Assert: mobile active section
@@ -572,12 +677,124 @@ test.describe('Accessibility & Keyboard', () => {
 
     await expect(mobileNavigation.locator('[aria-current="location"]')).toHaveCount(1)
 
-    await expect(desktopNavigation).toBeHidden()
-
     // Cleanup
     await page.keyboard.press('Escape')
 
     await expect(mobileNavigation).toBeHidden()
+
+    await expect(toggle).toBeFocused()
+  })
+
+  // E2E-A11Y-008C
+  test('restores active navigation after viewport resize and re-anchoring', async ({ page }) => {
+    // Arrange: desktop viewport
+    await page.setViewportSize(DESKTOP_VIEWPORT)
+
+    await page.goto('/')
+
+    const desktopNavigation = getDesktopNavigation(page)
+    const mobileNavigation = getMobileNavigation(page)
+    const toggle = getMobileMenuToggle(page)
+
+    const desktopAboutLink = desktopNavigation.getByRole('link', {
+      name: 'About',
+      exact: true,
+    })
+
+    const mobileAboutLink = mobileNavigation.getByRole('link', {
+      name: 'About',
+      exact: true,
+    })
+
+    const aboutSection = page.getByRole('region', {
+      name: 'About',
+      exact: true,
+    })
+
+    // Assert: initial desktop layout
+    await expect(desktopNavigation).toBeVisible()
+
+    await expect(toggle).toBeHidden()
+
+    // Act: navigate to About on desktop
+    await desktopAboutLink.click()
+
+    // Assert: desktop active state
+    await expect(page).toHaveURL('/#about')
+
+    await expect(aboutSection).toBeVisible()
+
+    await expect(aboutSection).toBeInViewport()
+
+    await expect(desktopAboutLink).toHaveAttribute('aria-current', 'location')
+
+    await expect(desktopAboutLink).toHaveCSS('text-decoration-line', 'underline')
+
+    await expect(desktopNavigation.locator('[aria-current="location"]')).toHaveCount(1)
+
+    // Act: transition from desktop to mobile
+    await page.setViewportSize(MOBILE_VIEWPORT)
+
+    // Assert: responsive layout
+    await expect(desktopNavigation).toBeHidden()
+
+    await expect(toggle).toBeVisible()
+
+    await expect(mobileNavigation).toBeHidden()
+
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+
+    await expect(page).toHaveURL('/#about')
+
+    // Act: navigate to About using mobile navigation
+    await toggle.click()
+
+    await expect(mobileNavigation).toBeVisible()
+
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+
+    await mobileAboutLink.click()
+
+    // Assert: route and destination section
+    await expect(page).toHaveURL('/#about')
+
+    await expect(mobileNavigation).toBeHidden()
+
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+
+    await expect(aboutSection).toBeInViewport()
+
+    // Act: reopen mobile navigation
+    await toggle.click()
+
+    await expect(mobileNavigation).toBeVisible()
+
+    // Assert: mobile active state
+    await expect(mobileAboutLink).toHaveAttribute('aria-current', 'location')
+
+    await expect(mobileAboutLink).toHaveCSS('text-decoration-line', 'underline')
+
+    await expect(mobileNavigation.locator('[aria-current="location"]')).toHaveCount(1)
+
+    // Act: transition back to desktop
+    await page.setViewportSize(DESKTOP_VIEWPORT)
+
+    // Assert: desktop layout restored
+    await expect(desktopNavigation).toBeVisible()
+
+    await expect(mobileNavigation).toBeHidden()
+
+    await expect(toggle).toBeHidden()
+
+    await expect(page).toHaveURL('/#about')
+
+    await expect(aboutSection).toBeInViewport()
+
+    await expect(desktopAboutLink).toHaveAttribute('aria-current', 'location')
+
+    await expect(desktopAboutLink).toHaveCSS('text-decoration-line', 'underline')
+
+    await expect(desktopNavigation.locator('[aria-current="location"]')).toHaveCount(1)
   })
 
   // E2E-A11Y-009

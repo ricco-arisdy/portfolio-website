@@ -811,3 +811,511 @@ describe('useActiveSection — Lifecycle Management', () => {
     expect(pendingFrames.size).toBe(0)
   })
 })
+
+// ==================================================
+// I. ADDITIONAL ACTIVE SECTION TESTING
+// ==================================================
+
+describe('useActiveSection — Additional Active Section', () => {
+  // TC-ACTIVE-013
+  it('keeps Home active when the scroll position is negative', async () => {
+    createHomepageFixtures()
+
+    const mountedWrapper = await mountReadyHarness()
+
+    await scrollToPosition(600)
+
+    expect(getActiveSection(mountedWrapper)).toBe('about')
+
+    await scrollToPosition(-1)
+
+    expect(getActiveSection(mountedWrapper)).toBe('home')
+
+    await scrollToPosition(-100)
+
+    expect(getActiveSection(mountedWrapper)).toBe('home')
+
+    await scrollToPosition(0)
+
+    expect(getActiveSection(mountedWrapper)).toBe('home')
+  })
+
+  // TC-ACTIVE-014
+  it('activates intermediate homepage sections in both scroll directions', async () => {
+    createHomepageFixtures()
+
+    const mountedWrapper = await mountReadyHarness()
+
+    const scenarios: {
+      position: number
+      expected: SectionId
+    }[] = [
+      { position: 600, expected: 'about' },
+      { position: 1200, expected: 'experience' },
+      { position: 1800, expected: 'skills' },
+      { position: 2400, expected: 'projects' },
+      { position: 3000, expected: 'certifications' },
+      { position: 2400, expected: 'projects' },
+      { position: 1800, expected: 'skills' },
+      { position: 1200, expected: 'experience' },
+      { position: 600, expected: 'about' },
+      { position: 0, expected: 'home' },
+    ]
+
+    for (const scenario of scenarios) {
+      await scrollToPosition(scenario.position)
+
+      expect(
+        getActiveSection(mountedWrapper),
+        `Unexpected active section at scroll position ${scenario.position}`,
+      ).toBe(scenario.expected)
+    }
+  })
+
+  // TC-ACTIVE-015
+  it('tracks homepage sections when the navbar element is missing', async () => {
+    createHomepageFixtures()
+
+    const navbar = document.getElementById('app-navbar')
+
+    if (!navbar) {
+      throw new Error('Navbar fixture is missing.')
+    }
+
+    navbar.remove()
+
+    expect(document.getElementById('app-navbar')).toBeNull()
+
+    const mountedWrapper = await mountReadyHarness()
+
+    expect(getActiveSection(mountedWrapper)).toBe('home')
+
+    // Without a navbar, the activation point is 2px.
+    // About top = 3px.
+    await scrollToPosition(597)
+
+    expect(getActiveSection(mountedWrapper)).toBe('home')
+
+    // About top = 2px.
+    await scrollToPosition(598)
+
+    expect(getActiveSection(mountedWrapper)).toBe('about')
+
+    await scrollToPosition(1198)
+
+    expect(getActiveSection(mountedWrapper)).toBe('experience')
+  })
+
+  // TC-ACTIVE-016
+  it('recalculates the activation boundary when the navbar height changes', async () => {
+    createHomepageFixtures()
+
+    const navbar = document.getElementById('app-navbar')
+
+    if (!navbar) {
+      throw new Error('Navbar fixture is missing.')
+    }
+
+    const mountedWrapper = await mountReadyHarness()
+
+    // About top = 100px.
+    // Initial navbar height = 72px.
+    // Initial activation point = 74px.
+    await scrollToPosition(500)
+
+    expect(getActiveSection(mountedWrapper)).toBe('home')
+
+    // Increase navbar height.
+    // New activation point = 102px.
+    vi.mocked(navbar.getBoundingClientRect).mockReturnValue(new DOMRect(0, 0, 1200, 100))
+
+    window.dispatchEvent(new Event('resize'))
+
+    await flushAnimationFrames()
+
+    expect(getActiveSection(mountedWrapper)).toBe('about')
+
+    // Restore the original navbar height.
+    vi.mocked(navbar.getBoundingClientRect).mockReturnValue(new DOMRect(0, 0, 1200, NAVBAR_HEIGHT))
+
+    window.dispatchEvent(new Event('resize'))
+
+    await flushAnimationFrames()
+
+    expect(getActiveSection(mountedWrapper)).toBe('home')
+  })
+
+  // TC-ACTIVE-017
+  it('activates the last available section at the bottom of the homepage', async () => {
+    createHomepageFixtures(['home', 'about', 'experience', 'skills'])
+
+    const skills = document.getElementById('skills')
+
+    if (!skills) {
+      throw new Error('Skills fixture is missing.')
+    }
+
+    // Keep Skills below the normal activation point
+    // to isolate the bottom-of-page behavior.
+    vi.mocked(skills.getBoundingClientRect).mockReturnValue(
+      new DOMRect(0, 150, 1200, SECTION_HEIGHT),
+    )
+
+    expect(document.getElementById('contact')).toBeNull()
+
+    const mountedWrapper = await mountReadyHarness()
+
+    const bottomPosition = DOCUMENT_HEIGHT - VIEWPORT_HEIGHT
+
+    // Just before the bottom activation boundary.
+    await scrollToPosition(bottomPosition - 3)
+
+    expect(getActiveSection(mountedWrapper)).toBe('experience')
+
+    // At the bottom activation boundary.
+    await scrollToPosition(bottomPosition - 2)
+
+    expect(getActiveSection(mountedWrapper)).toBe('skills')
+
+    await scrollToPosition(bottomPosition)
+
+    expect(getActiveSection(mountedWrapper)).toBe('skills')
+  })
+
+  // TC-ACTIVE-018
+  it('clears the active section when a project detail route has no slug', async () => {
+    setRoute('project-detail', '/projects/palm-oil-management', 'palm-oil-management')
+
+    const mountedWrapper = await mountReadyHarness()
+
+    expect(getActiveSection(mountedWrapper)).toBe('projects')
+
+    // Simulate an incomplete project detail route.
+    await navigateTo('project-detail', '/projects/')
+
+    expect(mockRoute.params.slug).toBeUndefined()
+
+    expect(getActiveSection(mountedWrapper)).toBe('none')
+  })
+
+  // TC-ACTIVE-019
+  // Regression test for FIND-037.
+  it('clears stale active state when returning home without available section elements', async () => {
+    setRoute('projects', '/projects')
+
+    const mountedWrapper = await mountReadyHarness()
+
+    expect(getActiveSection(mountedWrapper)).toBe('projects')
+
+    expect(fixtureRoot.querySelectorAll('section')).toHaveLength(0)
+
+    await navigateTo('home', '/')
+
+    expect(getActiveSection(mountedWrapper)).toBe('none')
+
+    await scrollToPosition(600)
+
+    expect(getActiveSection(mountedWrapper)).toBe('none')
+
+    // Verify that tracking can recover on a later valid navigation.
+    await navigateTo('projects', '/projects')
+
+    expect(getActiveSection(mountedWrapper)).toBe('projects')
+
+    createHomepageFixtures()
+
+    setScrollPosition(0)
+
+    await navigateTo('home', '/')
+
+    expect(getActiveSection(mountedWrapper)).toBe('home')
+
+    await scrollToPosition(600)
+
+    expect(getActiveSection(mountedWrapper)).toBe('about')
+  })
+})
+
+// ==================================================
+// J. ADDITIONAL LIFECYCLE MANAGEMENT TESTING
+// ==================================================
+
+describe('useActiveSection — Additional Lifecycle Management', () => {
+  // TC-LIFE-010
+  // Regression test for FIND-038.
+  it('does not initialize tracking before router readiness when the route changes', async () => {
+    const addEventListenerSpy = vi.spyOn(window, 'addEventListener')
+
+    setRoute('projects', '/projects')
+
+    createHomepageFixtures()
+
+    setScrollPosition(600)
+
+    const readiness = createDeferredPromise()
+
+    mockRouter.isReady.mockReturnValue(readiness.promise)
+
+    const mountedWrapper = mountHarness()
+
+    try {
+      await nextTick()
+
+      expect(mockRouter.isReady).toHaveBeenCalledTimes(1)
+
+      expect(getActiveSection(mountedWrapper)).toBe('none')
+
+      expect(observerInstances).toHaveLength(0)
+
+      // Change the route while router readiness is pending.
+      await navigateTo('home', '/')
+
+      expect(getActiveSection(mountedWrapper)).toBe('none')
+
+      expect(observerInstances).toHaveLength(0)
+
+      const trackingRegistrations = addEventListenerSpy.mock.calls.filter(
+        ([eventType]) => eventType === 'scroll' || eventType === 'resize',
+      )
+
+      expect(trackingRegistrations).toHaveLength(0)
+
+      window.dispatchEvent(new Event('scroll'))
+      window.dispatchEvent(new Event('resize'))
+
+      expect(requestAnimationFrameMock).not.toHaveBeenCalled()
+
+      expect(pendingFrames.size).toBe(0)
+    } finally {
+      readiness.resolve()
+
+      await flushPromises()
+      await nextTick()
+    }
+
+    // Initialization should occur once after router readiness.
+    expect(getActiveSection(mountedWrapper)).toBe('about')
+
+    expect(observerInstances).toHaveLength(1)
+
+    const trackingRegistrations = addEventListenerSpy.mock.calls.filter(
+      ([eventType]) => eventType === 'scroll' || eventType === 'resize',
+    )
+
+    expect(trackingRegistrations.filter(([eventType]) => eventType === 'scroll')).toHaveLength(1)
+
+    expect(trackingRegistrations.filter(([eventType]) => eventType === 'resize')).toHaveLength(1)
+  })
+
+  // TC-LIFE-011
+  it('does not initialize IntersectionObserver on the project listing route', async () => {
+    // Homepage elements exist but should not be tracked
+    // when the current route is not the homepage.
+    createHomepageFixtures()
+
+    setRoute('projects', '/projects')
+
+    const mountedWrapper = await mountReadyHarness()
+
+    expect(getActiveSection(mountedWrapper)).toBe('projects')
+
+    expect(observerInstances).toHaveLength(0)
+
+    expect(requestAnimationFrameMock).not.toHaveBeenCalled()
+
+    expect(pendingFrames.size).toBe(0)
+  })
+
+  // TC-LIFE-012
+  it('does not register homepage tracking listeners on non-home routes', async () => {
+    const addEventListenerSpy = vi.spyOn(window, 'addEventListener')
+
+    createHomepageFixtures()
+
+    setRoute('projects', '/projects')
+
+    const mountedWrapper = await mountReadyHarness()
+
+    const scenarios = [
+      {
+        name: 'project-detail',
+        path: '/projects/palm-oil-management',
+        slug: 'palm-oil-management',
+        expected: 'projects',
+      },
+      {
+        name: 'project-detail',
+        path: '/projects/unknown-project',
+        slug: 'unknown-project',
+        expected: 'none',
+      },
+      {
+        name: 'not-found',
+        path: '/unknown-page',
+        slug: undefined,
+        expected: 'none',
+      },
+      {
+        name: 'projects',
+        path: '/projects',
+        slug: undefined,
+        expected: 'projects',
+      },
+    ]
+
+    expect(getActiveSection(mountedWrapper)).toBe('projects')
+
+    for (const scenario of scenarios) {
+      await navigateTo(scenario.name, scenario.path, scenario.slug)
+
+      expect(getActiveSection(mountedWrapper)).toBe(scenario.expected)
+
+      expect(observerInstances).toHaveLength(0)
+
+      window.dispatchEvent(new Event('scroll'))
+      window.dispatchEvent(new Event('resize'))
+
+      expect(requestAnimationFrameMock).not.toHaveBeenCalled()
+      expect(pendingFrames.size).toBe(0)
+    }
+
+    const trackingRegistrations = addEventListenerSpy.mock.calls.filter(
+      ([eventType]) => eventType === 'scroll' || eventType === 'resize',
+    )
+
+    expect(trackingRegistrations).toHaveLength(0)
+  })
+
+  // TC-LIFE-013
+  it('cancels pending animation frames when navigating away from the homepage', async () => {
+    createHomepageFixtures()
+
+    const mountedWrapper = await mountReadyHarness()
+
+    expect(getActiveSection(mountedWrapper)).toBe('home')
+
+    setScrollPosition(600)
+
+    window.dispatchEvent(new Event('scroll'))
+
+    expect(requestAnimationFrameMock).toHaveBeenCalledTimes(1)
+
+    expect(pendingFrames.size).toBe(1)
+
+    const pendingFrameId = [...pendingFrames.keys()][0]!
+
+    await navigateTo('projects', '/projects')
+
+    expect(cancelAnimationFrameMock).toHaveBeenCalledWith(pendingFrameId)
+
+    expect(pendingFrames.size).toBe(0)
+
+    expect(getActiveSection(mountedWrapper)).toBe('projects')
+
+    await flushAnimationFrames()
+
+    expect(getActiveSection(mountedWrapper)).toBe('projects')
+  })
+
+  // TC-LIFE-014
+  it('stops responding to scroll and resize events after leaving the homepage', async () => {
+    const addEventListenerSpy = vi.spyOn(window, 'addEventListener')
+
+    const removeEventListenerSpy = vi.spyOn(window, 'removeEventListener')
+
+    createHomepageFixtures()
+
+    const mountedWrapper = await mountReadyHarness()
+
+    const scrollRegistration = addEventListenerSpy.mock.calls.find(
+      ([eventType]) => eventType === 'scroll',
+    )
+
+    const resizeRegistration = addEventListenerSpy.mock.calls.find(
+      ([eventType]) => eventType === 'resize',
+    )
+
+    expect(scrollRegistration).toBeDefined()
+    expect(resizeRegistration).toBeDefined()
+
+    await scrollToPosition(600)
+
+    expect(getActiveSection(mountedWrapper)).toBe('about')
+
+    removeEventListenerSpy.mockClear()
+
+    await navigateTo('projects', '/projects')
+
+    expect(removeEventListenerSpy).toHaveBeenCalledWith('scroll', scrollRegistration?.[1])
+
+    expect(removeEventListenerSpy).toHaveBeenCalledWith('resize', resizeRegistration?.[1])
+
+    requestAnimationFrameMock.mockClear()
+
+    setScrollPosition(1800)
+
+    window.dispatchEvent(new Event('scroll'))
+    window.dispatchEvent(new Event('resize'))
+
+    await flushAnimationFrames()
+
+    expect(requestAnimationFrameMock).not.toHaveBeenCalled()
+
+    expect(pendingFrames.size).toBe(0)
+
+    expect(getActiveSection(mountedWrapper)).toBe('projects')
+  })
+
+  // TC-LIFE-015
+  it('preserves the existing observer during hash-only homepage navigation', async () => {
+    createHomepageFixtures()
+
+    // Extend the reactive route mock with a hash property
+    // without modifying the existing test infrastructure.
+    const routeWithHash = mockRoute as typeof mockRoute & {
+      hash: string
+    }
+
+    routeWithHash.hash = ''
+
+    const mountedWrapper = await mountReadyHarness()
+
+    expect(observerInstances).toHaveLength(1)
+
+    const originalObserver = observerInstances[0]!
+
+    try {
+      routeWithHash.hash = '#about'
+
+      await nextTick()
+      await flushPromises()
+
+      expect(mockRoute.path).toBe('/')
+
+      expect(observerInstances).toHaveLength(1)
+
+      expect(originalObserver.disconnect).not.toHaveBeenCalled()
+
+      await scrollToPosition(600)
+
+      expect(getActiveSection(mountedWrapper)).toBe('about')
+
+      routeWithHash.hash = '#skills'
+
+      await nextTick()
+      await flushPromises()
+
+      expect(observerInstances).toHaveLength(1)
+
+      expect(observerInstances[0]).toBe(originalObserver)
+
+      expect(originalObserver.disconnect).not.toHaveBeenCalled()
+
+      await scrollToPosition(1800)
+
+      expect(getActiveSection(mountedWrapper)).toBe('skills')
+    } finally {
+      routeWithHash.hash = ''
+    }
+  })
+})
