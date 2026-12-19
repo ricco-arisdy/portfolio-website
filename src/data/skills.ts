@@ -20,10 +20,10 @@ export const skillCategories = [
     skills: [
       { name: 'Unit Testing' },
       { name: 'Manual Testing' },
-      { name: 'Test Scenario' },
+      { name: 'Test Scenario Design' },
       { name: 'API Testing' },
-      { name: 'UAT' },
-      { name: 'SUS' },
+      { name: 'User Acceptance Testing (UAT)' },
+      { name: 'System Usability Scale (SUS)' },
     ],
   },
   {

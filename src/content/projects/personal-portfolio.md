@@ -1,14 +1,14 @@
 ## Overview
 
-The Personal Portfolio Website is a responsive web application designed to showcase my professional experience, technical skills, certifications, and software development projects.
+The Personal Portfolio Website is a responsive web application developed to showcase my professional experience, technical skills, certifications, and software development projects.
 
-The project also serves as a practical implementation of a structured Software Development Life Cycle (SDLC).
+The project demonstrates the practical application of a structured Software Development Life Cycle (SDLC), covering requirement analysis, system design, UI/UX design, development, software testing, and deployment preparation.
 
 ## Problem Statement
 
 Traditional resumes provide limited space to explain technical projects, architectural decisions, development processes, and software testing activities.
 
-A dedicated portfolio website provides a centralized platform to present professional information and detailed project documentation.
+A dedicated portfolio website provides a centralized platform to present professional information and detailed project documentation in a structured and accessible format.
 
 ## Objectives
 
@@ -18,6 +18,7 @@ A dedicated portfolio website provides a centralized platform to present profess
 - Demonstrate software engineering practices.
 - Implement a responsive and accessible user interface.
 - Apply software testing and quality assurance practices.
+- Maintain a scalable and maintainable portfolio website.
 
 ## My Role
 
@@ -31,7 +32,8 @@ My responsibilities include:
 - UI/UX design.
 - Frontend development.
 - Software testing.
-- Deployment planning.
+- Version control and repository management.
+- Deployment preparation.
 - Project documentation.
 
 ## Tech Stack
@@ -47,6 +49,7 @@ My responsibilities include:
 
 - Tailwind CSS
 - shadcn-vue
+- Reka UI
 - Lucide
 - Motion for Vue
 
@@ -71,23 +74,70 @@ My responsibilities include:
 - Oxlint
 - Prettier
 
+## Development Process
+
+The project follows a structured Software Development Life Cycle.
+
+### Requirement Analysis
+
+Defined the project objectives, functional requirements, non-functional requirements, target audience, and application scope.
+
+### System Design
+
+Designed the application architecture, directory structure, data models, routing structure, and component organization.
+
+### UI/UX Design
+
+Defined the visual identity, design system, page layouts, responsive behavior, and user interface components.
+
+### Development
+
+Implemented the application incrementally using reusable components, feature modules, composables, and structured content.
+
+### Testing and Validation
+
+Conducted unit testing, component testing, cross-browser end-to-end testing, and production build validation.
+
+### Deployment Preparation
+
+Prepared the application for static hosting and production deployment.
+
 ## Key Features
 
-The following features are included in the planned project scope:
+### Professional Profile
 
-- Professional profile.
+- Professional introduction.
+- About section.
 - Education history.
 - Work experience.
-- Technical skills.
-- Featured projects.
-- Project filtering.
-- Detailed project case studies.
+- Categorized technical skills.
 - Professional certifications.
-- CV download.
-- Professional contact links.
-- Light and dark mode.
+
+### Project Showcase
+
+- Featured projects on the homepage.
+- Dedicated projects listing page.
+- Individual project detail pages.
+- Project cover images and device mockups.
+- Technology stack information.
+- Markdown-based project case studies.
+- Project repository links when available.
+
+### Contact and Professional Resources
+
+- Professional contact information.
+- Social profile links.
+- Downloadable CV.
+
+### User Experience
+
+- Responsive desktop, tablet, and mobile layouts.
+- Light and dark themes.
 - System theme preference.
-- Responsive layouts.
+- Active section navigation.
+- Mobile navigation.
+- Keyboard navigation and focus indicators.
+- Reduced motion support.
 
 ## System Architecture
 
@@ -97,25 +147,29 @@ The architecture separates presentation components, feature modules, composables
 
 ### Presentation Layer
 
-Vue components and layouts handle user interaction and visual presentation.
+Vue components, feature modules, and layouts handle user interaction and visual presentation.
+
+Reusable UI components provide consistent styling and behavior across the application.
 
 ### Application Logic
 
-Vue composables provide reusable application logic, including theme management and planned project filtering.
+Vue composables provide reusable application logic, including theme management and active section tracking.
+
+Vue Router manages navigation between the homepage, projects listing page, project detail pages, and fallback routes.
 
 ### Data and Content
 
 TypeScript files store structured portfolio information, while Markdown files contain detailed project documentation.
 
+Markdown content is processed using markdown-it and sanitized using DOMPurify before rendering.
+
 ### Infrastructure
 
-The website is designed for static hosting without requiring a dedicated backend server.
+The website is designed for static hosting without requiring a dedicated backend server or database.
 
 Vercel is the planned deployment platform.
 
 ## Data Management
-
-The application does not require a relational database.
 
 Portfolio information is managed through structured TypeScript data models:
 
@@ -127,7 +181,9 @@ Portfolio information is managed through structured TypeScript data models:
 - Certification
 - Social Link
 
-Detailed project case studies are stored in Markdown files.
+Detailed project case studies are stored in separate Markdown files.
+
+This approach allows portfolio content to be updated independently of presentation components.
 
 ## UI/UX Design
 
@@ -138,87 +194,131 @@ The design system includes:
 - Semantic color tokens.
 - Consistent typography.
 - Responsive spacing.
-- Reusable layout utilities.
+- Reusable UI components.
 - Light and dark themes.
 - Keyboard focus indicators.
 - Reduced motion support.
 
+The interface is designed to provide a consistent experience across desktop, tablet, and mobile devices.
+
 ## Testing & Quality
 
-### Development Validation
+### Static Code Validation
 
-The initial development foundation has been validated using:
+Code quality and consistency are evaluated using:
 
 - TypeScript type checking.
-- ESLint and Oxlint.
-- Initial unit testing.
-- Production build validation.
-- Initial cross-browser end-to-end testing.
+- ESLint.
+- Oxlint.
+- Prettier.
 
-### Planned Feature Testing
+### Unit and Component Testing
 
-- Unit testing.
-- Component testing.
-- End-to-end testing.
-- Responsive testing.
-- Accessibility testing.
-- Performance testing.
+Vitest and Vue Test Utils are used to evaluate:
 
-Feature-specific testing will be conducted as the application is developed.
+- Utility functions.
+- Data models and validation.
+- Application composables.
+- Reusable UI components.
+- Navigation and routing behavior.
+- Page and feature components.
+
+### End-to-End Testing
+
+Playwright is used to evaluate application behavior across three browser engines:
+
+- Chromium.
+- Firefox.
+- WebKit.
+
+The test suite covers navigation, scrolling behavior, responsive layouts, theme management, and accessibility-related interactions.
+
+### Development Validation Results
+
+During feature development, the project recorded the following validation results:
+
+| Validation                | Result                              |
+| ------------------------- | ----------------------------------- |
+| TypeScript Type Checking  | Passed                              |
+| ESLint and Oxlint         | Passed                              |
+| Unit and Component Tests  | 625 tests passed in a full test run |
+| Cross-Browser E2E Testing | Conducted with targeted retests     |
+| Production Build          | Passed                              |
+
+Existing tests were updated when implemented features changed the expected application behavior.
+
+Final release validation will be conducted before production deployment.
+
+## Version Control and Development Workflow
+
+Git and GitHub are used for source code management and development tracking.
+
+The development workflow includes:
+
+- Feature-based branches.
+- Incremental implementation.
+- Conventional commit messages.
+- Pull requests.
+- Feature integration into the main branch.
+- Branch cleanup after merging.
+
+This workflow supports organized development and traceable project changes.
 
 ## Challenges & Solutions
 
 ### Content Maintainability
 
-Challenge:
+**Challenge:** Portfolio information should remain easy to update without modifying presentation components.
 
-Portfolio information should remain easy to update without modifying presentation components.
-
-Solution:
-
-Separate structured TypeScript data and Markdown content from Vue components.
+**Solution:** Separated structured TypeScript data and Markdown content from Vue components.
 
 ### Theme Consistency
 
-Challenge:
+**Challenge:** Maintaining a consistent visual appearance across light and dark modes.
 
-Maintain a consistent visual appearance across light and dark modes.
+**Solution:** Implemented semantic design tokens and centralized theme management.
 
-Solution:
+### Navigation and Responsive Behavior
 
-Implement semantic design tokens and centralized theme management.
+**Challenge:** Maintaining consistent navigation behavior across homepage sections, project pages, and different screen sizes.
+
+**Solution:** Implemented reusable navigation components, Vue Router integration, active section tracking, and responsive layouts.
 
 ### Project Scalability
 
-Challenge:
+**Challenge:** Supporting additional projects and portfolio information without restructuring the application.
 
-Support additional projects and portfolio information without restructuring the application.
+**Solution:** Applied a hybrid feature-based and layer-based project structure with reusable project components and structured data models.
 
-Solution:
+### Test Maintenance
 
-Apply a hybrid feature-based and layer-based project structure.
+**Challenge:** Existing test expectations became outdated as page content, navigation behavior, and component implementations evolved.
+
+**Solution:** Updated affected test expectations and selectors to reflect the implemented behavior, followed by targeted validation of the affected features.
 
 ## Results & Achievements
 
-The project is currently under development.
+Completed development milestones include:
 
-Completed milestones include:
-
-- Project planning.
-- Requirement analysis.
+- Project planning and requirement analysis.
 - System design.
 - UI/UX design specification.
 - Vue.js project initialization.
 - Dependency configuration.
 - Project structure setup.
-- Design system implementation.
+- Reusable UI component implementation.
+- Layout and routing implementation.
+- Homepage implementation.
+- Projects listing page implementation.
+- Project detail page implementation.
+- Markdown-based case study integration.
+- Unit, component, and cross-browser end-to-end testing.
+- Production build validation.
 
-Static content implementation is currently in progress.
+The website provides a centralized platform for presenting professional information and documenting software development projects.
 
-Final testing results, performance metrics, and deployment information will be added after the relevant development stages are completed.
+The project is currently in the content finalization and deployment preparation stage.
 
 ## Project Links
 
 - [GitHub Repository](https://github.com/ricco-arisdy/portfolio-website)
-
-The live website link will be added after deployment.

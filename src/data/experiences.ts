@@ -28,7 +28,7 @@ export const experiences = [
 
     company: 'CV Creative Gama Studio',
 
-    position: 'Intern',
+    position: 'Developer Intern',
 
     employmentType: 'internship',
 
