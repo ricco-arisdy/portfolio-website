@@ -668,7 +668,7 @@ test.describe('Scroll & Active Section', () => {
     await test.step('Navigate from projects listing to project detail', async () => {
       // Arrange
       const projectLink = main.getByRole('link', {
-        name: 'View project: Palm Oil Plantation Management App',
+        name: 'View case study: Palm Oil Plantation Management App',
         exact: true,
       })
 
@@ -697,34 +697,26 @@ test.describe('Scroll & Active Section', () => {
       await expectSameDocument()
     })
 
-    await test.step('Return from project detail to projects listing', async () => {
+    await test.step('Return from project detail to featured projects section', async () => {
       // Act
-      await main
+      await navigation
         .getByRole('link', {
-          name: 'Back to Projects',
+          name: 'Projects',
           exact: true,
         })
         .click()
 
       // Assert
-      await expect(page).toHaveURL('/projects')
+      await expect(page).toHaveURL('/#projects')
 
-      await expect(
-        main.getByRole('heading', {
-          level: 1,
-          name: 'Projects',
-          exact: true,
-        }),
-      ).toBeVisible()
-
-      await expectScrollPosition(page, 0)
+      await expectAnchorPosition(page, 'projects')
 
       await expectActiveSection(page, 'Projects')
 
       await expectSameDocument()
     })
 
-    await test.step('Navigate from projects listing to About', async () => {
+    await test.step('Navigate from featured projects section to About', async () => {
       // Act
       await navigation
         .getByRole('link', {

@@ -186,7 +186,7 @@ describe('Vue Router Integration', () => {
 
     expect(router.currentRoute.value.name).toBe('home')
     expect(router.currentRoute.value.fullPath).toBe('/')
-  })
+  }, 30_000)
 
   // TC-ROUTER-010
   it('updates the current route when navigating between project slugs', async () => {

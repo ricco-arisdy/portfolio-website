@@ -327,7 +327,7 @@ test.describe('Theme Management', () => {
     // Act: navigate to project detail
     await page
       .getByRole('link', {
-        name: 'View project: Palm Oil Plantation Management App',
+        name: 'View case study: Palm Oil Plantation Management App',
         exact: true,
       })
       .click()
