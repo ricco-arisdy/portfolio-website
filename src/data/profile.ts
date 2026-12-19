@@ -19,6 +19,5 @@ export const profile = {
 
   cvUrl: `${import.meta.env.BASE_URL}documents/CV_Mobile_Developer.pdf`,
 
-  // TODO: Set your current availability.
-  availability: null,
+  availability: 'open-to-work',
 } satisfies Profile

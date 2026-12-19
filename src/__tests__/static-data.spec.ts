@@ -743,7 +743,6 @@ describe('Markdown Content', () => {
       'Testing & Quality',
       'Challenges & Solutions',
       'Results & Achievements',
-      'Project Links',
     ]
 
     for (const content of Object.values(markdownFiles)) {

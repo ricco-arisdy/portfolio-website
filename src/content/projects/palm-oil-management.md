@@ -1,8 +1,8 @@
 ## Overview
 
-The Palm Oil Plantation Management App is an Android-based mobile application developed as a final year project at Universitas Muhammadiyah Yogyakarta.
+The Palm Oil Plantation Management App is an Android mobile application developed as a final-year project at Universitas Muhammadiyah Yogyakarta.
 
-The application was designed to help small and medium-scale palm oil farmers in Bahar Utara District, Jambi, digitalize plantation management and agricultural record-keeping.
+The application was designed to help small and medium-scale palm oil farmers in Bahar Utara District, Jambi, Indonesia, digitize plantation records, manage agricultural activities, and monitor financial performance.
 
 ## Problem Statement
 
@@ -18,7 +18,7 @@ This approach presents several challenges:
 
 ## Objectives
 
-- Digitalize plantation record-keeping.
+- Digitize plantation record-keeping.
 - Simplify harvest and maintenance data management.
 - Provide financial summaries and data visualization.
 - Support historical data analysis.
@@ -51,7 +51,7 @@ My responsibilities included:
 
 ### Backend and Database
 
-- PHP
+- Native PHP
 - MySQL
 - REST API
 
@@ -77,7 +77,7 @@ My responsibilities included:
 
 ### Plantation Management
 
-- Add plantation records.
+- Create plantation records.
 - View plantation information.
 - Update plantation records.
 - Delete plantation records.
@@ -85,7 +85,7 @@ My responsibilities included:
 ### Harvest Management
 
 - Record harvest activities.
-- Manage harvest quantity and selling prices.
+- Manage harvest quantities and selling prices.
 - View historical harvest records.
 - Update and delete harvest records.
 
@@ -120,7 +120,7 @@ The Flutter mobile application handles user interaction, application state, and 
 
 ### Application Layer
 
-The PHP REST API handles business logic, authentication, data validation, and communication between the mobile application and database.
+The REST API, developed using native PHP, handles business logic, authentication, data validation, and communication between the mobile application and the database.
 
 ### Data Layer
 
@@ -129,6 +129,8 @@ MySQL provides persistent storage for user accounts, plantation records, harvest
 ### Application Architecture
 
 The mobile application applies the Model-View-ViewModel (MVVM) architecture to separate user interface components, presentation logic, and data management.
+
+Provider is used for state management and communication between the presentation components and ViewModels.
 
 ## Database Design
 
@@ -142,9 +144,11 @@ The main database entities include:
 The primary relationships are:
 
 - One user can manage multiple plantations.
-- One plantation belongs to one user.
+- Each plantation belongs to one user.
 - One plantation can have multiple harvest records.
 - One plantation can have multiple maintenance records.
+
+Harvest and maintenance records are associated with their respective plantations, allowing agricultural activities and financial information to be managed independently for each plantation.
 
 ## UI/UX Design
 
@@ -156,14 +160,14 @@ The design focuses on:
 - Consistent visual components.
 - Readable typography.
 - Agricultural-themed visual identity.
-- Accessible plantation summaries.
+- Easily accessible plantation summaries.
 - Simplified data entry.
 
 ## Testing & Quality
 
 ### Functional Testing
 
-Black-box testing was used to evaluate application functionality, including authentication, plantation management, harvest management, maintenance management, and reporting.
+Black-box testing was conducted to evaluate application functionality, including authentication, plantation management, harvest management, maintenance management, and reporting.
 
 ### User Acceptance Testing
 
@@ -180,49 +184,35 @@ The application was evaluated using the System Usability Scale (SUS).
 | Testing Method | System Usability Scale |
 | SUS Score      | 78.67 / 100            |
 
-The SUS result indicates above-average perceived usability.
+The SUS score indicates above-average perceived usability and suggests that the application provides a positive user experience.
 
 ## Challenges & Solutions
 
 ### Manual Record-Keeping
 
-Problem:
+**Problem:** Plantation records were maintained using paper-based documentation, making historical information difficult to organize and retrieve.
 
-Plantation records were maintained using paper-based documentation.
-
-Solution:
-
-Developed a centralized digital recording system with structured plantation, harvest, and maintenance data.
+**Solution:** Developed a centralized digital recording system with structured plantation, harvest, and maintenance data.
 
 ### Financial Data Analysis
 
-Problem:
+**Problem:** Farmers had difficulty reviewing historical harvest income and maintenance expenses.
 
-Farmers had difficulty reviewing historical income and maintenance expenses.
-
-Solution:
-
-Implemented financial summaries, data visualization, and date-based reporting.
+**Solution:** Implemented financial summaries, data visualization, and date-based reporting.
 
 ### Report Preparation
 
-Problem:
+**Problem:** Preparing plantation reports manually required additional time and effort.
 
-Preparing plantation reports manually required additional effort.
-
-Solution:
-
-Implemented downloadable PDF reports.
+**Solution:** Implemented downloadable PDF reports to simplify plantation reporting.
 
 ## Results & Achievements
 
-- Developed an Android-based plantation management application.
-- Implemented a REST API using PHP and MySQL.
-- Deployed the backend to shared hosting.
-- Implemented plantation data visualization and PDF reporting.
+- Developed an Android mobile application for plantation management.
+- Implemented a REST API using native PHP and MySQL.
+- Deployed the backend to cPanel shared hosting.
+- Implemented financial summaries, data visualization, and PDF reporting.
 - Conducted functional testing and User Acceptance Testing.
 - Achieved a System Usability Scale score of 78.67.
 
-## Project Links
-
-Repository and application links will be provided when available.
+The application provides a digital alternative to traditional paper-based plantation records and supports more structured agricultural and financial data management.
