@@ -2,7 +2,7 @@
 
 The Personal Portfolio Website is a responsive web application developed to showcase my professional experience, technical skills, certifications, and software development projects.
 
-The project demonstrates the practical application of a structured Software Development Life Cycle (SDLC), covering requirement analysis, system design, UI/UX design, development, software testing, and deployment preparation.
+The project demonstrates the practical application of a structured Software Development Life Cycle (SDLC), covering requirement analysis, system design, UI/UX design, development, software testing, and production deployment.
 
 ## Problem Statement
 
@@ -33,7 +33,7 @@ My responsibilities include:
 - Frontend development.
 - Software testing.
 - Version control and repository management.
-- Deployment preparation.
+- Production deployment.
 - Project documentation.
 
 ## Tech Stack
@@ -74,6 +74,11 @@ My responsibilities include:
 - Oxlint
 - Prettier
 
+### Deployment
+
+- Vercel
+- GitHub Integration
+
 ## Development Process
 
 The project follows a structured Software Development Life Cycle.
@@ -96,11 +101,11 @@ Implemented the application incrementally using reusable components, feature mod
 
 ### Testing and Validation
 
-Conducted unit testing, component testing, cross-browser end-to-end testing, and production build validation.
+Conducted unit testing, component testing, cross-browser end-to-end testing, static code validation, production build validation, and production preview verification.
 
-### Deployment Preparation
+### Production Deployment
 
-Prepared the application for static hosting and production deployment.
+Configured the application for static hosting and deployed it to Vercel through GitHub integration.
 
 ## Key Features
 
@@ -121,7 +126,7 @@ Prepared the application for static hosting and production deployment.
 - Project cover images and device mockups.
 - Technology stack information.
 - Markdown-based project case studies.
-- Project repository links when available.
+- Project repository and live demo links when available.
 
 ### Contact and Professional Resources
 
@@ -165,9 +170,9 @@ Markdown content is processed using markdown-it and sanitized using DOMPurify be
 
 ### Infrastructure
 
-The website is designed for static hosting without requiring a dedicated backend server or database.
+The website is hosted on Vercel without requiring a dedicated backend server or database.
 
-Vercel is the planned deployment platform.
+SPA rewrite configuration is provided through vercel.json to support direct URL access and page refreshes on client-side routes.
 
 ## Data Management
 
@@ -233,21 +238,26 @@ Playwright is used to evaluate application behavior across three browser engines
 
 The test suite covers navigation, scrolling behavior, responsive layouts, theme management, and accessibility-related interactions.
 
-### Development Validation Results
+### Release Validation Results
 
-During feature development, the project recorded the following validation results:
+The pre-deployment release validation recorded the following results:
 
-| Validation                | Result                              |
-| ------------------------- | ----------------------------------- |
-| TypeScript Type Checking  | Passed                              |
-| ESLint and Oxlint         | Passed                              |
-| Unit and Component Tests  | 625 tests passed in a full test run |
-| Cross-Browser E2E Testing | Conducted with targeted retests     |
-| Production Build          | Passed                              |
+| Validation               | Result         |
+| ------------------------ | -------------- |
+| TypeScript Type Checking | Passed         |
+| ESLint and Oxlint        | Passed         |
+| Unit and Component Tests | 625/625 passed |
+| Chromium E2E             | 53/53 passed   |
+| Firefox E2E              | 53/53 passed   |
+| WebKit E2E               | 53/53 passed   |
+| Production Build         | Passed         |
+| Production Preview       | Passed         |
+
+A total of 784 test executions passed across unit, component, and cross-browser end-to-end testing.
+
+These results were combined from full test runs and targeted retests, with no unresolved test failures at the completion of pre-deployment validation.
 
 Existing tests were updated when implemented features changed the expected application behavior.
-
-Final release validation will be conducted before production deployment.
 
 ## Version Control and Development Workflow
 
@@ -263,6 +273,37 @@ The development workflow includes:
 - Branch cleanup after merging.
 
 This workflow supports organized development and traceable project changes.
+
+## Deployment
+
+The website is deployed to Vercel using GitHub repository integration.
+
+### Deployment Configuration
+
+| Configuration     | Value         |
+| ----------------- | ------------- |
+| Hosting Platform  | Vercel        |
+| Git Provider      | GitHub        |
+| Production Branch | main          |
+| Framework         | Vite          |
+| Build Command     | npm run build |
+| Output Directory  | dist          |
+| Architecture      | Static SPA    |
+| Protocol          | HTTPS         |
+
+### Automated Build and Deployment
+
+The GitHub integration supports automated builds and deployments when changes are pushed to the repository.
+
+The intended deployment workflow includes:
+
+- Local development and validation.
+- Feature branch commits and pushes.
+- Preview deployments.
+- Pull request review and integration.
+- Automated production builds and deployment from the main branch.
+
+Linting, unit testing, and end-to-end testing are performed separately from the Vercel deployment pipeline.
 
 ## Challenges & Solutions
 
@@ -296,6 +337,12 @@ This workflow supports organized development and traceable project changes.
 
 **Solution:** Updated affected test expectations and selectors to reflect the implemented behavior, followed by targeted validation of the affected features.
 
+### SPA Deployment
+
+**Challenge:** Client-side routes require appropriate hosting configuration to support direct URL access and page refreshes.
+
+**Solution:** Added SPA rewrite configuration through vercel.json to route application requests to the Vue application entry point.
+
 ## Results & Achievements
 
 Completed development milestones include:
@@ -314,11 +361,17 @@ Completed development milestones include:
 - Markdown-based case study integration.
 - Unit, component, and cross-browser end-to-end testing.
 - Production build validation.
+- Production preview validation.
+- GitHub and Vercel integration.
+- Initial production deployment.
 
 The website provides a centralized platform for presenting professional information and documenting software development projects.
 
-The project is currently in the content finalization and deployment preparation stage.
+The initial development scope has been implemented, validated, and deployed to production.
+
+The website is publicly accessible and can be maintained through future repository updates.
 
 ## Project Links
 
 - [GitHub Repository](https://github.com/ricco-arisdy/portfolio-website)
+- [Live Website](https://ricco-arisdy-portfolio.vercel.app)

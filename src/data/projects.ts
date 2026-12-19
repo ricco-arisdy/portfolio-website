@@ -62,11 +62,11 @@ export const projects = [
 
     category: 'web',
 
-    status: 'in-progress',
+    status: 'completed',
 
     startDate: '2026-12',
 
-    endDate: null,
+    endDate: '2026-12',
 
     technologies: [
       'Vue.js',
@@ -87,8 +87,7 @@ export const projects = [
 
     repositoryUrl: 'https://github.com/ricco-arisdy/portfolio-website',
 
-    // TODO: Add the production URL after deployment.
-    demoUrl: null,
+    demoUrl: 'https://ricco-arisdy-portfolio.vercel.app',
 
     caseStudy: 'personal-portfolio.md',
   },
