@@ -850,7 +850,7 @@ test.describe('Accessibility & Keyboard', () => {
         name: 'Back to Projects',
         exact: true,
       }),
-    ).toBeVisible()
+    ).toHaveCount(0)
 
     // Act: unknown application route
     await page.goto('/unknown-page')
