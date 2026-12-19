@@ -16,6 +16,7 @@ export const featuredProjectPreview = {
   endDate: null,
   technologies: [],
   coverImage: null,
+  mockupImage: null,
   featured: true,
   repositoryUrl: null,
   demoUrl: null,

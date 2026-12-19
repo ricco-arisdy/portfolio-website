@@ -13,6 +13,7 @@ export interface Project {
   endDate: string | null
   technologies: string[]
   coverImage: string | null
+  mockupImage: string | null
   featured: boolean
   repositoryUrl: string | null
   demoUrl: string | null

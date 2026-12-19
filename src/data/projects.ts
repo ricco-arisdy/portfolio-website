@@ -1,5 +1,11 @@
 import type { Project } from '@/types/project'
 
+import palmOilCover from '@/assets/images/projects/palm-oil-management/cover.webp'
+import palmOilMockup from '@/assets/images/projects/palm-oil-management/mockup.webp'
+
+import portfolioCover from '@/assets/images/projects/personal-portfolio/cover.webp'
+import portfolioMockup from '@/assets/images/projects/personal-portfolio/mockup.webp'
+
 export const projects = [
   {
     id: 'project-001',
@@ -30,8 +36,9 @@ export const projects = [
       'Software Testing',
     ],
 
-    // TODO: Add the project cover image.
-    coverImage: null,
+    coverImage: palmOilCover,
+
+    mockupImage: palmOilMockup,
 
     featured: true,
 
@@ -72,8 +79,9 @@ export const projects = [
       'Playwright',
     ],
 
-    // TODO: Add the project cover image.
-    coverImage: null,
+    coverImage: portfolioCover,
+
+    mockupImage: portfolioMockup,
 
     featured: true,
 

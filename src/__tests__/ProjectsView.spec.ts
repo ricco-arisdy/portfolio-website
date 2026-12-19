@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { enableAutoUnmount, mount, RouterLinkStub, type VueWrapper } from '@vue/test-utils'
+import { enableAutoUnmount, mount, RouterLinkStub } from '@vue/test-utils'
 
 import ProjectsView from '@/views/ProjectsView.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
+import ProjectGrid from '@/features/projects/components/ProjectGrid.vue'
+import ProjectCard from '@/features/projects/components/ProjectCard.vue'
 
 import type { Project } from '@/types/project'
 
@@ -30,10 +32,11 @@ const testProjects: Project[] = [
     endDate: '2025-12',
     technologies: ['Flutter', 'Dart'],
     coverImage: null,
+    mockupImage: null,
     featured: true,
     repositoryUrl: null,
     demoUrl: null,
-    caseStudy: null,
+    caseStudy: 'test-mobile-app.md',
   },
   {
     id: 'test-project-002',
@@ -46,10 +49,11 @@ const testProjects: Project[] = [
     endDate: null,
     technologies: ['Vue.js', 'TypeScript'],
     coverImage: null,
+    mockupImage: null,
     featured: false,
     repositoryUrl: null,
     demoUrl: null,
-    caseStudy: null,
+    caseStudy: 'test-web-app.md',
   },
 ]
 
@@ -98,13 +102,12 @@ describe('ProjectsView', () => {
   })
 
   // TC-PROJECTS-002
-  it('renders one project list item for each available project', () => {
+  it('renders one project card for each available project', () => {
     const wrapper = mountProjectsView()
 
-    const projectList = wrapper.get('ul')
-    const projectItems = projectList.findAll('li')
+    const projectCards = wrapper.findAllComponents(ProjectCard)
 
-    expect(projectItems).toHaveLength(testProjects.length)
+    expect(projectCards).toHaveLength(testProjects.length)
 
     expect(wrapper.findComponent(EmptyState).exists()).toBe(false)
   })
@@ -114,9 +117,8 @@ describe('ProjectsView', () => {
     const wrapper = mountProjectsView()
 
     const projectTitles = wrapper
-      .get('ul')
-      .findAll('li h2')
-      .map((heading) => heading.text())
+      .findAllComponents(ProjectCard)
+      .map((card) => card.get('h3').text())
 
     expect(projectTitles).toEqual(testProjects.map((project) => project.title))
   })
@@ -125,21 +127,17 @@ describe('ProjectsView', () => {
   it('renders the category of each available project', () => {
     const wrapper = mountProjectsView()
 
-    const projectCategories = wrapper
-      .get('ul')
-      .findAll('li p')
-      .map((paragraph) => paragraph.text())
+    const projectCards = wrapper.findAllComponents(ProjectCard)
 
-    expect(projectCategories).toEqual(testProjects.map((project) => project.category))
+    expect(projectCards[0]!.text()).toContain('Mobile Application')
+    expect(projectCards[1]!.text()).toContain('Web Development')
   })
 
   // TC-PROJECTS-005
-  it('provides project detail links using the corresponding project slugs', () => {
+  it('provides case study links using the corresponding project slugs', () => {
     const wrapper = mountProjectsView()
 
-    const projectLinks: VueWrapper<InstanceType<typeof RouterLinkStub>>[] = wrapper
-      .get('ul')
-      .findAllComponents(RouterLinkStub)
+    const projectLinks = wrapper.findAllComponents(RouterLinkStub)
 
     expect(projectLinks).toHaveLength(testProjects.length)
 
@@ -148,20 +146,20 @@ describe('ProjectsView', () => {
     )
 
     expect(projectLinks.map((link) => link.attributes('aria-label'))).toEqual(
-      testProjects.map((project) => `View project: ${project.title}`),
+      testProjects.map((project) => `View case study: ${project.title}`),
     )
 
-    expect(projectLinks.every((link) => link.text() === 'View Project')).toBe(true)
+    expect(projectLinks.every((link) => link.text() === 'View Case Study')).toBe(true)
   })
 
   // TC-PROJECTS-006
-  it('provides a Back to Home link to the homepage', () => {
+  it('renders the project grid using the all projects variant', () => {
     const wrapper = mountProjectsView()
 
-    const backLink = wrapper.getComponent(RouterLinkStub)
+    const projectGrid = wrapper.getComponent(ProjectGrid)
 
-    expect(backLink.text()).toBe('Back to Home')
-    expect(backLink.props('to')).toBe('/')
+    expect(projectGrid.props('variant')).toBe('all')
+    expect(projectGrid.props('projects')).toEqual(testProjects)
   })
 
   // TC-PROJECTS-007
@@ -174,18 +172,15 @@ describe('ProjectsView', () => {
 
     expect(emptyState.props('title')).toBe('No projects available')
 
-    expect(emptyState.props('description')).toBe('New projects will be added in the future.')
+    expect(emptyState.props('description')).toBe('There are no projects to display at the moment.')
 
     expect(emptyState.text()).toContain('No projects available')
 
-    expect(emptyState.text()).toContain('New projects will be added in the future.')
+    expect(emptyState.text()).toContain('There are no projects to display at the moment.')
 
-    expect(wrapper.find('ul').exists()).toBe(false)
+    expect(wrapper.findAllComponents(ProjectCard)).toHaveLength(0)
 
-    const backLink = wrapper.getComponent(RouterLinkStub)
-
-    expect(backLink.text()).toBe('Back to Home')
-    expect(backLink.props('to')).toBe('/')
+    expect(wrapper.findComponent(RouterLinkStub).exists()).toBe(false)
   })
 
   // TC-PROJECTS-008
@@ -199,7 +194,6 @@ describe('ProjectsView', () => {
     expect(wrapper.findAll('h1')).toHaveLength(1)
     expect(wrapper.get('h1').text()).toBe('Projects')
 
-    expect(emptyState.props('headingLevel')).toBe('h2')
     expect(emptyState.get('h2').text()).toBe('No projects available')
 
     expect(emptyState.find('h3').exists()).toBe(false)

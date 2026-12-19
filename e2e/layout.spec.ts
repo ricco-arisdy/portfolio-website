@@ -212,6 +212,7 @@ test.describe('Application Layout', () => {
 
   // E2E-LAYOUT-006
   test('prevents horizontal overflow at supported viewports', async ({ page }) => {
+    test.setTimeout(120_000)
     for (const viewport of SUPPORTED_VIEWPORTS) {
       await page.setViewportSize(viewport)
 

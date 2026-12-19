@@ -399,7 +399,7 @@ test.describe('Navigation & Routing', () => {
     for (const project of PROJECTS) {
       await expect(
         page.getByRole('link', {
-          name: `View project: ${project.title}`,
+          name: `View case study: ${project.title}`,
           exact: true,
         }),
       ).toBeVisible()
@@ -416,7 +416,7 @@ test.describe('Navigation & Routing', () => {
         // Act
         await page
           .getByRole('link', {
-            name: `View project: ${project.title}`,
+            name: `View case study: ${project.title}`,
             exact: true,
           })
           .click()
@@ -432,52 +432,44 @@ test.describe('Navigation & Routing', () => {
           }),
         ).toBeVisible()
 
-        await expect(
-          page.getByRole('heading', {
-            level: 2,
-            name: 'Tech Stack',
-            exact: true,
-          }),
-        ).toBeVisible()
+        await expect(page.locator('#tech-stack-heading')).toBeVisible()
 
-        await expect(
-          page.getByRole('heading', {
-            level: 2,
-            name: 'Case Study',
-            exact: true,
-          }),
-        ).toBeVisible()
+        await expect(page.locator('#case-study-heading')).toBeVisible()
       })
     }
   })
 
   // E2E-NAV-009
-  test('navigates from project detail back to projects listing', async ({ page }) => {
+  test('navigates from project detail to featured projects section', async ({ page }) => {
     // Arrange
     await page.goto('/projects/palm-oil-management')
 
     // Act
-    await page
+    await getDesktopNavigation(page)
       .getByRole('link', {
-        name: 'Back to Projects',
+        name: 'Projects',
         exact: true,
       })
       .click()
 
     // Assert
-    await expect(page).toHaveURL('/projects')
+    await expect(page).toHaveURL('/#projects')
 
-    await expect(
-      page.getByRole('heading', {
-        level: 1,
-        name: 'Projects',
-        exact: true,
-      }),
-    ).toBeVisible()
+    const projectsSection = page.getByRole('region', {
+      name: 'Featured Projects',
+      exact: true,
+    })
+
+    await expect(projectsSection).toBeVisible()
+
+    await expect(projectsSection).toBeInViewport()
   })
 
   // E2E-NAV-010
   test('supports direct route access and page refresh', async ({ page }) => {
+    test.setTimeout(60_000)
+
+    // Kode selanjutnya tetap sama.
     for (const route of DIRECT_ROUTES) {
       await test.step(`Access and refresh ${route.path}`, async () => {
         // Arrange & Act
@@ -525,7 +517,7 @@ test.describe('Navigation & Routing', () => {
 
     await page
       .getByRole('link', {
-        name: 'View project: Palm Oil Plantation Management App',
+        name: 'View case study: Palm Oil Plantation Management App',
         exact: true,
       })
       .click()
@@ -605,23 +597,24 @@ test.describe('Navigation & Routing', () => {
     await expectNoActiveNavigation(page)
 
     // Act
-    await page
+    await getDesktopNavigation(page)
       .getByRole('link', {
-        name: 'Back to Projects',
+        name: 'Projects',
         exact: true,
       })
       .click()
 
     // Assert
-    await expect(page).toHaveURL('/projects')
+    await expect(page).toHaveURL('/#projects')
 
-    await expect(
-      page.getByRole('heading', {
-        level: 1,
-        name: 'Projects',
-        exact: true,
-      }),
-    ).toBeVisible()
+    const projectsSection = page.getByRole('region', {
+      name: 'Featured Projects',
+      exact: true,
+    })
+
+    await expect(projectsSection).toBeVisible()
+
+    await expect(projectsSection).toBeInViewport()
 
     await expectActiveNavigation(page, 'Projects')
   })

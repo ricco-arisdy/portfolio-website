@@ -27,6 +27,7 @@ withDefaults(
 
   <EmptyState
     v-else
+    :heading-level="variant === 'featured' ? 'h3' : 'h2'"
     title="No projects available"
     :description="
       variant === 'featured'

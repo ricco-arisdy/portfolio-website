@@ -26,6 +26,7 @@ const { mockProjects } = vi.hoisted(() => ({
       endDate: '2025-12',
       technologies: ['Flutter', 'Dart'],
       coverImage: null,
+      mockupImage: null,
       featured: true,
       repositoryUrl: null,
       demoUrl: null,
@@ -42,6 +43,7 @@ const { mockProjects } = vi.hoisted(() => ({
       endDate: null,
       technologies: ['Vue.js', 'TypeScript'],
       coverImage: null,
+      mockupImage: null,
       featured: false,
       repositoryUrl: null,
       demoUrl: null,
@@ -110,7 +112,9 @@ describe('ProjectDetailView', () => {
 
     expect(wrapper.text()).not.toContain(mobileProject.title)
 
-    expect(wrapper.findComponent(EmptyState).exists()).toBe(false)
+    expect(wrapper.find('article').exists()).toBe(true)
+
+    expect(wrapper.text()).not.toContain('Project Not Found')
   })
 
   // TC-DETAIL-002
@@ -133,11 +137,7 @@ describe('ProjectDetailView', () => {
   it('renders the category of the selected project', () => {
     const wrapper = mountProjectDetailView()
 
-    const badges: VueWrapper<InstanceType<typeof Badge>>[] = wrapper.findAllComponents(Badge)
-
-    const categoryBadge = badges.find((badge) => badge.props('variant') === 'secondary')
-
-    expect(categoryBadge?.text()).toBe(mobileProject.category)
+    expect(wrapper.get('header').text()).toContain('Mobile Application')
   })
 
   // TC-DETAIL-005
@@ -148,7 +148,7 @@ describe('ProjectDetailView', () => {
 
     const statusBadge = badges.find((badge) => badge.props('variant') === 'outline')
 
-    expect(statusBadge?.text()).toBe('in progress')
+    expect(statusBadge?.text()).toBe('In Progress')
 
     expect(statusBadge?.text()).not.toBe(webProject.status)
   })
@@ -172,27 +172,31 @@ describe('ProjectDetailView', () => {
   })
 
   // TC-DETAIL-007
-  it('renders the temporary case study section', () => {
+  it('renders the case study fallback when documentation is unavailable', () => {
     const wrapper = mountProjectDetailView()
 
     const caseStudySection = wrapper.get('section[aria-labelledby="case-study-heading"]')
 
     expect(caseStudySection.get('h2').text()).toBe('Case Study')
 
-    expect(caseStudySection.get('p').text()).toBe(
-      'Full case study content will be implemented in Development 09.',
+    const emptyState = caseStudySection.getComponent(EmptyState)
+
+    expect(emptyState.props('title')).toBe('Case study unavailable')
+
+    expect(emptyState.props('description')).toBe(
+      'Detailed project documentation will be added when available.',
     )
+
+    expect(emptyState.props('headingLevel')).toBe('h3')
+
+    expect(emptyState.get('h3').text()).toBe('Case study unavailable')
   })
 
   // TC-DETAIL-008
-  it('provides a Back to Projects link to the project listing page', () => {
-    const wrapper = mountProjectDetailView()
+  it('does not render a Back to Projects link when the project is not found', () => {
+    const wrapper = mountProjectDetailView('unknown-project')
 
-    const backLink = wrapper.getComponent(RouterLinkStub)
-
-    expect(backLink.text()).toBe('Back to Projects')
-
-    expect(backLink.props('to')).toBe('/projects')
+    expect(wrapper.findComponent(RouterLinkStub).exists()).toBe(false)
   })
 
   // TC-DETAIL-009
@@ -212,12 +216,6 @@ describe('ProjectDetailView', () => {
     expect(emptyState.text()).toContain(
       'The requested project does not exist or may have been removed.',
     )
-
-    const backLink = emptyState.getComponent(RouterLinkStub)
-
-    expect(backLink.text()).toBe('Back to Projects')
-
-    expect(backLink.props('to')).toBe('/projects')
   })
 
   // TC-DETAIL-010
@@ -287,7 +285,9 @@ describe('ProjectDetailView', () => {
 
     expect(wrapper.get('h1').text()).toBe('Project Not Found')
 
-    expect(wrapper.findComponent(EmptyState).exists()).toBe(true)
+    expect(wrapper.find('article').exists()).toBe(false)
+
+    expect(wrapper.getComponent(EmptyState).props('title')).toBe('Project not found')
 
     expect(wrapper.find('#tech-stack-heading').exists()).toBe(false)
 
@@ -298,7 +298,9 @@ describe('ProjectDetailView', () => {
 
     expect(wrapper.get('h1').text()).toBe(mobileProject.title)
 
-    expect(wrapper.findComponent(EmptyState).exists()).toBe(false)
+    expect(wrapper.find('article').exists()).toBe(true)
+
+    expect(wrapper.text()).not.toContain('Project Not Found')
 
     expect(wrapper.find('#tech-stack-heading').exists()).toBe(true)
   })

@@ -222,6 +222,14 @@ test.describe('Accessibility & Keyboard', () => {
     const skipLink = getSkipLink(page)
     const main = page.getByRole('main')
 
+    const viewProjectsLink = main.getByRole('link', {
+      name: 'View Projects',
+      exact: true,
+    })
+
+    await expect(viewProjectsLink).toBeVisible()
+    await expect(viewProjectsLink).toBeEnabled()
+
     await expect(main).toHaveCount(1)
 
     await expect(skipLink).toHaveAttribute('href', '#main-content')
@@ -252,12 +260,7 @@ test.describe('Accessibility & Keyboard', () => {
     await page.keyboard.press('Tab')
 
     // Assert
-    await expect(
-      main.getByRole('link', {
-        name: 'View Projects',
-        exact: true,
-      }),
-    ).toBeFocused()
+    await expect(viewProjectsLink).toBeFocused()
   })
 
   // E2E-A11Y-003
