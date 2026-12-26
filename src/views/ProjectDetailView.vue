@@ -5,6 +5,7 @@ import { useRoute } from 'vue-router'
 import {
   ArrowUpRight,
   CalendarDays,
+  ChevronDown,
   ClipboardCheck,
   Code2,
   FileText,
@@ -22,10 +23,15 @@ import TechBadge from '@/components/common/TechBadge.vue'
 
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
 import { projects } from '@/data/projects'
 import { formatDate, formatDateRange } from '@/utils/dateFormatter'
-
 import type { Project, ProjectCategory, ProjectStatus } from '@/types/project'
 
 const route = useRoute()
@@ -92,7 +98,6 @@ const statusConfig = {
 >
 
 const category = computed(() => (project.value ? categoryConfig[project.value.category] : null))
-
 const status = computed(() => (project.value ? statusConfig[project.value.status] : null))
 
 // Project period
@@ -177,7 +182,6 @@ function getExternalUrl(value: string | null | undefined): string | null {
 
   try {
     const url = new URL(value)
-
     return url.protocol === 'https:' ? url.href : null
   } catch {
     return null
@@ -185,9 +189,26 @@ function getExternalUrl(value: string | null | undefined): string | null {
 }
 
 const repositoryUrl = computed(() => getExternalUrl(project.value?.repositoryUrl))
-const documentationUrl = computed(() => getExternalUrl(project.value?.documentationUrl))
 
+const repositoryLinks = computed(() =>
+  (project.value?.repositories ?? []).flatMap((repository) => {
+    const url = getExternalUrl(repository.url)
+
+    return url
+      ? [
+          {
+            label: repository.label,
+            url,
+          },
+        ]
+      : []
+  }),
+)
+
+const documentationUrl = computed(() => getExternalUrl(project.value?.documentationUrl))
 const demoUrl = computed(() => getExternalUrl(project.value?.demoUrl))
+
+// Project detail layout
 const isCompactDetail = computed(() => project.value?.detailLayout === 'compact')
 </script>
 
@@ -337,6 +358,7 @@ const isCompactDetail = computed(() => project.value?.detailLayout === 'compact'
           description="Detailed project documentation will be added when available."
         />
       </section>
+
       <!-- Project Documentation -->
       <section
         v-if="documentationUrl"
@@ -352,7 +374,9 @@ const isCompactDetail = computed(() => project.value?.detailLayout === 'compact'
           implementation, and software testing.
         </p>
 
+        <!-- Documentation and Repository Actions -->
         <div class="flex flex-wrap items-center gap-3">
+          <!-- Full Documentation -->
           <Button as-child class="touch-target">
             <a :href="documentationUrl" target="_blank" rel="noopener noreferrer">
               <FileText class="size-4" aria-hidden="true" />
@@ -362,6 +386,34 @@ const isCompactDetail = computed(() => project.value?.detailLayout === 'compact'
               <ArrowUpRight class="size-4" aria-hidden="true" />
             </a>
           </Button>
+
+          <!-- Multiple GitHub Repositories -->
+          <DropdownMenu v-if="repositoryLinks.length">
+            <DropdownMenuTrigger as-child>
+              <Button variant="outline" class="touch-target">
+                <Code2 class="size-4" aria-hidden="true" />
+
+                GitHub Repositories
+
+                <ChevronDown class="size-4" aria-hidden="true" />
+              </Button>
+            </DropdownMenuTrigger>
+
+            <DropdownMenuContent align="start" class="min-w-56">
+              <DropdownMenuItem
+                v-for="repository in repositoryLinks"
+                :key="repository.url"
+                as-child
+                class="cursor-pointer"
+              >
+                <a :href="repository.url" target="_blank" rel="noopener noreferrer">
+                  <span>{{ repository.label }}</span>
+
+                  <ArrowUpRight class="ml-auto size-4" aria-hidden="true" />
+                </a>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </section>
     </article>

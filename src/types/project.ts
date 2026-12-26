@@ -16,6 +16,11 @@ export interface Project {
   mockupImage: string | null
   featured: boolean
   repositoryUrl: string | null
+
+  repositories?: {
+    label: string
+    url: string
+  }[]
   demoUrl: string | null
   caseStudy: string | null
   documentationUrl?: string | null

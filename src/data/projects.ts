@@ -42,14 +42,24 @@ export const projects = [
 
     featured: true,
 
-    // TODO: Add the repository URL if publicly available.
     repositoryUrl: null,
 
-    // TODO: Add the demo URL if available.
+    repositories: [
+      {
+        label: 'Mobile Application (Flutter)',
+        url: 'https://github.com/ricco-arisdy/project_taniapp_ta.git',
+      },
+      {
+        label: 'Backend API (PHP)',
+        url: 'https://github.com/ricco-arisdy/backend-ta.git',
+      },
+    ],
+
     demoUrl: null,
 
     documentationUrl:
-      'https://drive.google.com/file/d/1GHl8AmQv-lJMnd7i20BvSzRxuMygX_-6/view?usp=sharing',
+      'https://drive.google.com/file/d/17FRn1FlF74Ne-akPgWoomIKUfimIPOEU/view?usp=sharing',
+
     detailLayout: 'compact',
 
     caseStudy: 'palm-oil-management.md',
