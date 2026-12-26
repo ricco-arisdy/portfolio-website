@@ -66,7 +66,7 @@ test.describe('Application Layout', () => {
     expect(response?.ok()).toBe(true)
 
     await expect(page).toHaveURL(/\/$/)
-    await expect(page).toHaveTitle('Portfolio')
+    await expect(page).toHaveTitle('Muhamad Ricco Arisdy | Portfolio')
 
     await expect(
       page.getByRole('heading', {
