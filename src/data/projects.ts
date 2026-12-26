@@ -58,7 +58,7 @@ export const projects = [
     demoUrl: null,
 
     documentationUrl:
-      'https://drive.google.com/file/d/17FRn1FlF74Ne-akPgWoomIKUfimIPOEU/view?usp=sharing',
+      'https://drive.google.com/file/d/1kmYf6PUqZwJPVXkyCgH8TuruRI9kxGlx/view?usp=sharing',
 
     detailLayout: 'compact',
 
