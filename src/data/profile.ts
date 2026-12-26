@@ -7,7 +7,7 @@ export const profile = {
   headline: 'Junior Mobile Developer | Software QA Enthusiast',
 
   summary:
-    'Information Technology graduate and BNSP-certified Junior Mobile Programmer with experience in Flutter development, mobile application security, and software testing. Passionate about building reliable, secure, and user-focused mobile applications.',
+    'Information Technology graduate and BNSP-certified Junior Mobile Programmer with experience in Flutter development and software testing. Passionate about building reliable, secure, and user-focused mobile applications.',
 
   location: 'Yogyakarta, Indonesia',
 

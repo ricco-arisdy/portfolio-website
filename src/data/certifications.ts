@@ -1,5 +1,6 @@
 import type { Certification } from '@/types/certification'
 
+import bnspCertificate from '@/assets/images/certifications/bnsp-junior-mobile-programmer.webp'
 import certiportCertificate from '@/assets/images/certifications/certiport-html-css.webp'
 import toeicCertificate from '@/assets/images/certifications/toeic-incomplete-sentences.webp'
 import ciscoNetworkCertificate from '@/assets/images/certifications/cisco-network-addressing.webp'
@@ -10,11 +11,11 @@ export const certifications = [
     id: 'certification-001',
     name: 'Junior Mobile Programmer',
     issuer: 'BNSP - LSP Informatika',
-    issueDate: '2026-03',
-    expiryDate: '2028-03',
+    issueDate: '2026-03-17',
+    expiryDate: '2029-03-17',
     credentialId: '62019 2514 4 0038880 2026',
     credentialUrl: null,
-    image: null,
+    image: bnspCertificate,
   },
   {
     id: 'certification-002',
