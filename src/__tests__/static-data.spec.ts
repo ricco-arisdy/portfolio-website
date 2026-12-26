@@ -731,7 +731,7 @@ describe('Markdown Content', () => {
 
   // TC-DATA-035
   it('should contain required case study sections', () => {
-    const requiredSections = [
+    const requiredStandardSections = [
       'Overview',
       'Problem Statement',
       'Objectives',
@@ -745,7 +745,20 @@ describe('Markdown Content', () => {
       'Results & Achievements',
     ]
 
-    for (const content of Object.values(markdownFiles)) {
+    const requiredCompactSections = [
+      'Project Overview',
+      'Project Information',
+      'Key Features',
+      'Technology Stack',
+      'Project Outcome',
+    ]
+
+    for (const [path, content] of Object.entries(markdownFiles)) {
+      const project = projectData.find((item) => path === `../content/projects/${item.caseStudy}`)
+
+      const requiredSections =
+        project?.detailLayout === 'compact' ? requiredCompactSections : requiredStandardSections
+
       const headings = Array.from(content.matchAll(/^##\s+(.+?)\s*$/gm), (match) =>
         match[1]?.trim(),
       )
