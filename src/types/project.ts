@@ -18,4 +18,6 @@ export interface Project {
   repositoryUrl: string | null
   demoUrl: string | null
   caseStudy: string | null
+  documentationUrl?: string | null
+  detailLayout?: 'standard' | 'compact'
 }

@@ -48,6 +48,10 @@ export const projects = [
     // TODO: Add the demo URL if available.
     demoUrl: null,
 
+    documentationUrl:
+      'https://drive.google.com/file/d/1GHl8AmQv-lJMnd7i20BvSzRxuMygX_-6/view?usp=sharing',
+    detailLayout: 'compact',
+
     caseStudy: 'palm-oil-management.md',
   },
   {

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Page, type Locator } from '@playwright/test'
 
 import {
   getBrandLink,
@@ -406,6 +406,23 @@ test.describe('Navigation & Routing', () => {
     }
   })
 
+  function getExpectedProjectDetailHeadings(page: Page, slug: string): [Locator, Locator] {
+    return slug === 'palm-oil-management'
+      ? [
+          page.getByRole('heading', {
+            level: 2,
+            name: 'Technology Stack',
+            exact: true,
+          }),
+          page.getByRole('heading', {
+            level: 2,
+            name: 'Project Overview',
+            exact: true,
+          }),
+        ]
+      : [page.locator('#tech-stack-heading'), page.locator('#case-study-heading')]
+  }
+
   // E2E-NAV-008
   test('navigates from projects listing to valid project detail', async ({ page }) => {
     for (const project of PROJECTS) {
@@ -432,9 +449,14 @@ test.describe('Navigation & Routing', () => {
           }),
         ).toBeVisible()
 
-        await expect(page.locator('#tech-stack-heading')).toBeVisible()
+        const [techStackHeading, contentHeading] = getExpectedProjectDetailHeadings(
+          page,
+          project.slug,
+        )
 
-        await expect(page.locator('#case-study-heading')).toBeVisible()
+        await expect(techStackHeading).toBeVisible()
+
+        await expect(contentHeading).toBeVisible()
       })
     }
   })

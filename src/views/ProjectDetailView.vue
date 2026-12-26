@@ -7,6 +7,7 @@ import {
   CalendarDays,
   ClipboardCheck,
   Code2,
+  FileText,
   FolderCode,
   FolderSearch,
   Monitor,
@@ -184,8 +185,10 @@ function getExternalUrl(value: string | null | undefined): string | null {
 }
 
 const repositoryUrl = computed(() => getExternalUrl(project.value?.repositoryUrl))
+const documentationUrl = computed(() => getExternalUrl(project.value?.documentationUrl))
 
 const demoUrl = computed(() => getExternalUrl(project.value?.demoUrl))
+const isCompactDetail = computed(() => project.value?.detailLayout === 'compact')
 </script>
 
 <template>
@@ -294,7 +297,7 @@ const demoUrl = computed(() => getExternalUrl(project.value?.demoUrl))
 
       <!-- Tech Stack -->
       <section
-        v-if="project.technologies.length"
+        v-if="!isCompactDetail && project.technologies.length"
         class="flex flex-col gap-4 border-t border-border pt-8"
         aria-labelledby="tech-stack-heading"
       >
@@ -312,9 +315,16 @@ const demoUrl = computed(() => getExternalUrl(project.value?.demoUrl))
       <!-- Case Study -->
       <section
         class="flex min-w-0 flex-col gap-6 border-t border-border pt-8"
-        aria-labelledby="case-study-heading"
+        :aria-labelledby="isCompactDetail ? undefined : 'case-study-heading'"
+        :aria-label="isCompactDetail ? 'Project details' : undefined"
       >
-        <h2 id="case-study-heading" class="text-h2 font-semibold text-heading">Case Study</h2>
+        <h2
+          v-if="!isCompactDetail"
+          id="case-study-heading"
+          class="text-h2 font-semibold text-heading"
+        >
+          Case Study
+        </h2>
 
         <!-- Sanitized Markdown Content -->
         <div v-if="caseStudyHtml" class="case-study-content min-w-0" v-html="caseStudyHtml" />
@@ -326,6 +336,33 @@ const demoUrl = computed(() => getExternalUrl(project.value?.demoUrl))
           title="Case study unavailable"
           description="Detailed project documentation will be added when available."
         />
+      </section>
+      <!-- Project Documentation -->
+      <section
+        v-if="documentationUrl"
+        class="flex flex-col gap-4 border-t border-border pt-8"
+        aria-labelledby="documentation-heading"
+      >
+        <h2 id="documentation-heading" class="text-h2 font-semibold text-heading">
+          Project Documentation
+        </h2>
+
+        <p class="max-w-xl text-body leading-relaxed text-muted-foreground">
+          Explore the complete project documentation, covering requirements analysis, system design,
+          implementation, and software testing.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <Button as-child class="touch-target">
+            <a :href="documentationUrl" target="_blank" rel="noopener noreferrer">
+              <FileText class="size-4" aria-hidden="true" />
+
+              View Full Documentation
+
+              <ArrowUpRight class="size-4" aria-hidden="true" />
+            </a>
+          </Button>
+        </div>
       </section>
     </article>
 
