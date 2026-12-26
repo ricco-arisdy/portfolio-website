@@ -103,6 +103,11 @@ export const projects = [
 
     demoUrl: 'https://ricco-arisdy-portfolio.vercel.app',
 
+    documentationUrl:
+      'https://drive.google.com/file/d/1umrMLTMox8NWDkUMg2O7swfUS5havebX/view?usp=sharing',
+
+    detailLayout: 'compact',
+
     caseStudy: 'personal-portfolio.md',
   },
 ] satisfies Project[]

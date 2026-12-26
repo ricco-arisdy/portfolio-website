@@ -407,7 +407,7 @@ test.describe('Navigation & Routing', () => {
   })
 
   function getExpectedProjectDetailHeadings(page: Page, slug: string): [Locator, Locator] {
-    return slug === 'palm-oil-management'
+    return slug === 'palm-oil-management' || slug === 'personal-portfolio'
       ? [
           page.getByRole('heading', {
             level: 2,
