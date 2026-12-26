@@ -11,6 +11,7 @@ import {
   FileText,
   FolderCode,
   FolderSearch,
+  Globe,
   Monitor,
   Smartphone,
 } from '@lucide/vue'
@@ -262,7 +263,10 @@ const isCompactDetail = computed(() => project.value?.detailLayout === 'compact'
           </div>
 
           <!-- External Project Links -->
-          <div v-if="repositoryUrl || demoUrl" class="flex flex-wrap items-center gap-3 pt-1">
+          <div
+            v-if="!isCompactDetail && (repositoryUrl || demoUrl)"
+            class="flex flex-wrap items-center gap-3 pt-1"
+          >
             <Button v-if="repositoryUrl" as-child variant="outline" class="touch-target">
               <a :href="repositoryUrl" target="_blank" rel="noopener noreferrer">
                 <Code2 class="size-4" aria-hidden="true" />
@@ -361,15 +365,18 @@ const isCompactDetail = computed(() => project.value?.detailLayout === 'compact'
 
       <!-- Project Documentation -->
       <section
-        v-if="documentationUrl"
+        v-if="
+          documentationUrl ||
+          (isCompactDetail && (repositoryUrl || repositoryLinks.length || demoUrl))
+        "
         class="flex flex-col gap-4 border-t border-border pt-8"
         aria-labelledby="documentation-heading"
       >
         <h2 id="documentation-heading" class="text-h2 font-semibold text-heading">
-          Project Documentation
+          {{ documentationUrl ? 'Project Documentation' : 'Project Links' }}
         </h2>
 
-        <p class="max-w-xl text-body leading-relaxed text-muted-foreground">
+        <p v-if="documentationUrl" class="max-w-xl text-body leading-relaxed text-muted-foreground">
           Explore the complete project documentation, covering requirements analysis, system design,
           implementation, and software testing.
         </p>
@@ -377,7 +384,7 @@ const isCompactDetail = computed(() => project.value?.detailLayout === 'compact'
         <!-- Documentation and Repository Actions -->
         <div class="flex flex-wrap items-center gap-3">
           <!-- Full Documentation -->
-          <Button as-child class="touch-target">
+          <Button v-if="documentationUrl" as-child class="touch-target">
             <a :href="documentationUrl" target="_blank" rel="noopener noreferrer">
               <FileText class="size-4" aria-hidden="true" />
 
@@ -414,6 +421,33 @@ const isCompactDetail = computed(() => project.value?.detailLayout === 'compact'
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+
+          <!-- Single GitHub Repository -->
+          <Button
+            v-else-if="isCompactDetail && repositoryUrl"
+            as-child
+            variant="outline"
+            class="touch-target"
+          >
+            <a :href="repositoryUrl" target="_blank" rel="noopener noreferrer">
+              <Code2 class="size-4" aria-hidden="true" />
+
+              GitHub Repository
+
+              <ArrowUpRight class="size-4" aria-hidden="true" />
+            </a>
+          </Button>
+
+          <!-- Live Demo -->
+          <Button v-if="isCompactDetail && demoUrl" as-child variant="outline" class="touch-target">
+            <a :href="demoUrl" target="_blank" rel="noopener noreferrer">
+              <Globe class="size-4" aria-hidden="true" />
+
+              Live Demo
+
+              <ArrowUpRight class="size-4" aria-hidden="true" />
+            </a>
+          </Button>
         </div>
       </section>
     </article>
