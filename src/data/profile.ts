@@ -17,7 +17,7 @@ export const profile = {
 
   avatar: profilePhoto,
 
-  cvUrl: `${import.meta.env.BASE_URL}documents/CV_Mobile_Developer.pdf`,
+  cvUrl: `${import.meta.env.BASE_URL}documents/CV_Ricco_Arisdy.pdf`,
 
   availability: 'open-to-work',
 } satisfies Profile
