@@ -171,7 +171,7 @@ describe('Profile Data', () => {
 
   // TC-DATA-038
   it('should resolve the CV URL using the application base URL', () => {
-    expect(profileData.cvUrl).toBe(`${import.meta.env.BASE_URL}documents/CV_Mobile_Developer.pdf`)
+    expect(profileData.cvUrl).toBe(`${import.meta.env.BASE_URL}documents/CV_Ricco_Arisdy.pdf`)
   })
 
   // TC-DATA-039

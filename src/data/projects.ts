@@ -15,8 +15,7 @@ export const projects = [
     title: 'Palm Oil Plantation Management App',
 
     description:
-      'An Android application designed to help palm oil farmers manage plantation records, harvest activities, maintenance expenses, data visualization, and PDF reports.',
-
+      'An end-to-end Android application featuring 7 functional modules for digitizing palm oil plantation records, managing harvest and maintenance activities, visualizing financial data, and generating PDF reports.',
     category: 'mobile',
 
     status: 'completed',
@@ -29,9 +28,11 @@ export const projects = [
       'Flutter',
       'Dart',
       'MVVM',
+      'Provider',
       'PHP',
       'MySQL',
       'REST API',
+      'Three-Tier Architecture',
       'System Design',
       'Software Testing',
     ],
